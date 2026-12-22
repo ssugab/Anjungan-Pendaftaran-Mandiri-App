@@ -21,7 +21,7 @@ function Clock() {
   )
 }
 
-export function KioskLayout({ step, children, headerAction, footerActions }) {
+export function KioskLayout({ step, children, footerActions }) {
   return (
     <div className="kiosk min-h-dvh flex flex-col bg-background text-foreground">
       <header className="flex flex-wrap items-center gap-5 border-b border-slate-200 bg-white px-[4vw] py-4">
@@ -36,7 +36,6 @@ export function KioskLayout({ step, children, headerAction, footerActions }) {
         </div>
         <Badge className="border-amber-300 bg-amber-50 px-4 py-1 text-lg text-amber-900">Mode simulasi</Badge>
         <Clock />
-        {headerAction}
       </header>
       {step && (
         <ol aria-label="Tahap check-in" className="grid grid-cols-4 gap-3 border-b border-slate-200 bg-white px-[4vw] py-3">

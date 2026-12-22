@@ -1,8 +1,48 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
 import App, { VisitScreen } from './App'
-import { visit } from './mocks/bookings'
-import { normalizeBooking, keyboardRows } from './config/booking'
+import { fixtures, visit } from './mocks/bookings'
+import { normalizeBooking, keyboardRows, validDemoCode } from './config/booking'
+import { Assistance } from './screens/Assistance'
+import { ManualCode } from './screens/ManualCode'
+import { Documents } from './screens/Documents'
+
+test.each(['PRINTING', 'CHECKING_PRINT', 'PRINT_FAILED', 'SUCCESS'])('instruksi dokumen sesuai status %s', screen => {
+  const html = renderToStaticMarkup(<Documents session={{ screen, booking: visit }} />)
+  expect(html.includes('Silakan ambil')).toBe(screen === 'SUCCESS')
+  expect(html.includes(visit.queue)).toBe(screen === 'SUCCESS')
+  expect(html.includes('Cetak Ulang')).toBe(screen === 'PRINT_FAILED')
+})
+
+test('penolakan tanpa alasan tidak menyimpulkan pembatalan jadwal', () => {
+  const html = renderToStaticMarkup(<Assistance reason="REJECTED" step={3} />)
+  expect(html).toContain('Alasan penolakan belum tersedia')
+  expect(html).not.toContain('dibatalkan')
+})
+
+test('kode kosong diblokir dan format demo berbeda dari keberadaan booking', () => {
+  const html = renderToStaticMarkup(<ManualCode code="" />)
+  expect(html).toMatch(/<button type="submit"[^>]*disabled/)
+  expect(fixtures.every(item => validDemoCode(item.code))).toBe(true)
+  expect(validDemoCode('DEMO-NONE-99')).toBe(true)
+  expect(validDemoCode('DEMO-123')).toBe(false)
+  expect(validDemoCode('')).toBe(false)
+})
+
+test.each([
+  ['CANCELLED', 'Jadwal kunjungan dibatalkan'],
+  ['INELIGIBLE', 'belum memenuhi syarat'],
+  ['UNCERTAIN', 'Status kunjungan belum pasti'],
+  ['UNAVAILABLE', 'Layanan anjungan sedang tidak tersedia'],
+  ['ALREADY_COMMITTED', 'Kedatangan sudah tercatat'],
+])('APM-10 memberi arahan tanpa data pasien atau verifikasi untuk %s', (reason, message) => {
+  const html = renderToStaticMarkup(<Assistance reason={reason} />)
+  expect(html).toContain(message)
+  expect(html).toContain('petugas pendaftaran di sebelah anjungan')
+  expect(html).toContain('Kembali ke Layar Utama')
+  expect(html).not.toMatch(/FRISTA|Cetak Ulang|Coba Lagi|<dt /)
+  expect(html).not.toContain(visit.name)
+})
 
 test('kode booking dibatasi 20 karakter setelah normalisasi', () => {
   expect(normalizeBooking('demo-valid-01 !')).toBe('DEMO-VALID-01')

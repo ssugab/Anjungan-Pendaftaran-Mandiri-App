@@ -2,12 +2,15 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { createInitialState, kioskReducer } from './domain/kioskReducer'
 import { bookingService } from './services/mockBookingService'
 import { timings } from './config/timings'
-import { ArrowRight, CalendarDays, Clock, Fingerprint, Hospital, ListOrdered, Stethoscope, Ticket, UserRound } from 'lucide-react'
+import { ArrowRight, CalendarDays, Clock, Fingerprint, Hospital, ListOrdered, Stethoscope, Ticket, UserRound, X } from 'lucide-react'
+import { Verification } from './screens/Verification'
+import { Documents } from './screens/Documents'
 import { KioskLayout } from '@/components/kiosk/KioskLayout'
 import { KioskDialog } from '@/components/kiosk/KioskDialog'
 import { KioskButton } from '@/components/kiosk/KioskButton'
 
 import { Welcome } from './screens/Welcome'
+import { Assistance } from './screens/Assistance'
 import { Identification } from './screens/Identification'
 
 export default function App({ Lab }) {
@@ -21,9 +24,22 @@ export default function App({ Lab }) {
     const sessionId = id ?? crypto.randomUUID()
     lastActivity.current = Date.now()
     if (type === 'CHANGE_METHOD' || type === 'RETRY_SCAN') setCode('')
-    if (type === 'RESET_SESSION') {
+    if (type === 'REQUEST_CANCEL') setHandledGuide(id)
+    if (type === 'COMMIT_STARTED' || type === 'PRINT_STARTED') {
+      dispatch({ type, sessionId, operationId: crypto.randomUUID(), now: Date.now() })
+      return
+    }
+    if (type === 'RESET_SESSION' || type === 'REENTER_CODE') {
       setCode('')
       setHandledGuide(null)
+      dispatch({ type: 'RESET_SESSION', sessionId })
+      if (type === 'REENTER_CODE') dispatch({ type: 'START_SESSION', sessionId: crypto.randomUUID(), method: 'manual' })
+      return
+    }
+    if (type === 'VERIFY_STARTED') {
+      dispatch({ type, sessionId, bookingId: booking.id, operationId: crypto.randomUUID(),
+        stage: screen === 'FACE' ? 'face' : 'fingerprint', now: Date.now() })
+      return
     }
     dispatch({ type, sessionId, method, operationId: type === 'LOOKUP_STARTED' ? crypto.randomUUID() : null })
   }
@@ -38,11 +54,65 @@ export default function App({ Lab }) {
   }, [method, screen, id, error, cancelRequested, Lab, code])
 
   useEffect(() => {
-    if (!operationId || screen !== 'LOOKUP_PENDING') return
-    return bookingService.lookup(method === 'scan' ? 'DEMO-VALID-01' : code, result => {
+    if (cancelRequested || !operationId || screen !== 'LOOKUP_PENDING') return
+    const lookupCode = method === 'scan' && !code ? 'DEMO-VALID-01' : code
+    return bookingService.lookup(lookupCode, result => {
       dispatch({ type: 'LOOKUP_FINISHED', sessionId: id, operationId, result })
     })
-  }, [method, id, operationId, code, screen])
+  }, [method, id, operationId, code, screen, cancelRequested])
+
+  useEffect(() => {
+    if (!operationId || cancelRequested || !['CONFIRMATION', 'FACE'].includes(screen)) return
+    return bookingService.verify(state.session, dispatch)
+  }, [state.session, operationId, cancelRequested, screen])
+
+  const verifiedAt = state.session.fingerprint.verifiedAt
+  const printId = state.document.operationId
+  useEffect(() => {
+    if (screen === 'DOCUMENT') {
+      dispatch({ type: 'PRINT_STARTED', sessionId: id, operationId: crypto.randomUUID() })
+    }
+    if (screen === 'PRINTING') {
+      const controller = new AbortController()
+      bookingService.print(state, controller.signal).then(status => {
+        if (!controller.signal.aborted) dispatch({ type: 'PRINT_FINISHED', sessionId: id, operationId, status })
+      })
+      return () => controller.abort()
+    }
+    if (screen === 'CHECKING_PRINT') {
+      const timer = setTimeout(() => dispatch({
+        type: 'PRINT_CHECKED', sessionId: id, operationId, status: bookingService.checkPrint(state.session),
+      }), timings.statusCheck)
+      return () => clearTimeout(timer)
+    }
+  }, [screen, id, operationId, state])
+
+  useEffect(() => {
+    if (screen !== 'SUCCESS') return
+    const start = Date.now()
+    const timer = setInterval(() => {
+      const elapsed = Date.now() - start
+      if (elapsed >= timings.successReset) {
+        setCode('')
+        setHandledGuide(null)
+      }
+      dispatch({ type: 'SUCCESS_TICK', sessionId: id, operationId: printId, elapsed })
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [screen, id, printId])
+  const finalizing = screen === 'FINALIZING' || screen === 'CHECKING_ARRIVAL'
+  useEffect(() => {
+    if (finalizing) return bookingService.finalize(state.session, dispatch)
+  }, [finalizing, state.session])
+
+  useEffect(() => {
+    if (!['FACE', 'VERIFIED'].includes(screen)) return
+    const remaining = verifiedAt + timings.fingerprintValidity - Date.now()
+    const timer = setTimeout(() => dispatch({
+      type: 'FINGERPRINT_EXPIRED', sessionId: id, now: Date.now(),
+    }), Math.max(0, remaining))
+    return () => clearTimeout(timer)
+  }, [id, screen, verifiedAt])
 
   useEffect(() => {
     if (!id) return
@@ -79,31 +149,65 @@ export default function App({ Lab }) {
       </KioskLayout>
     )
   }
+  const cancel = <CancelSession open={cancelRequested} send={send} />
+  if (['DOCUMENT', 'PRINTING', 'CHECKING_PRINT', 'PRINT_FAILED', 'SUCCESS'].includes(screen)) {
+    return <Documents session={state.session} send={send} cancel={cancel} />
+  }
+  if (finalizing) {
+    return (
+      <KioskLayout step={3}>
+        <section className="mx-auto grid w-full max-w-3xl justify-items-center gap-6 rounded-[20px] border-2 border-slate-200 bg-white p-10 text-center">
+          <ListOrdered size={72} className="text-primary" aria-hidden="true" />
+          <h1 role="status" className="text-4xl font-bold">
+            {screen === 'CHECKING_ARRIVAL'
+              ? 'Memeriksa status kedatangan…' : 'Mencatat kedatangan…'}
+          </h1>
+          <p className="text-xl">Mohon tunggu. Anda tidak perlu mengirim ulang.</p>
+        </section>
+      </KioskLayout>
+    )
+  }
+  if (screen === 'FACE' || screen === 'VERIFIED' ||
+      (screen === 'CONFIRMATION' && (operationId || state.session.fingerprint.attempts))) {
+    return <Verification session={state.session} send={send} cancel={cancel} />
+  }
   if (screen === 'CONFIRMATION') {
     return <VisitScreen booking={booking} guideId={handledGuide === id ? null : id}
-      markHandled={setHandledGuide} onEnd={() => send('RESET_SESSION')} />
+      markHandled={setHandledGuide} send={send} cancel={cancel} />
+  }
+  if (screen === 'HELP') {
+    const reason = printId && error === 'UNKNOWN' ? 'PRINT_UNKNOWN' : state.session.rejection ?? error
+    return <Assistance reason={reason} step={printId ? 4 : state.arrival.operationId ? 3 : booking ? 2 : 1}
+      cancel={cancel} onHome={() => send('RESET_SESSION')} />
   }
   if (Lab && !method) return <Lab session={state.session} send={send} code={code} setCode={setCode} />
   if (screen === 'WELCOME') return <Welcome onStart={choice => send('START_SESSION', choice)} />
   if (screen === 'IDENTIFICATION' || (screen === 'LOOKUP_PENDING' && method === 'scan')) {
-    return <Identification session={state.session} code={code} setCode={setCode} send={send} />
+    return <Identification session={state.session} code={code} setCode={setCode} send={send} cancel={cancel} />
   }
   if (screen === 'LOOKUP_PENDING') {
-    return <KioskLayout step={1}><p role="status" className="text-center text-2xl">Mencari kunjungan…</p></KioskLayout>
+    return <KioskLayout step={1} footerActions={cancel}><p role="status" className="text-center text-2xl">Mencari kunjungan…</p></KioskLayout>
   }
-  return (
-    <KioskLayout step={1}>
-      <div role="alert" className="grid justify-items-center gap-6 text-center">
-        <h1 className="text-4xl font-bold">{state.session.error === 'ALREADY_COMMITTED'
-          ? 'Kedatangan sudah tercatat' : 'Check-in belum dapat dilanjutkan'}</h1>
-        <p className="text-xl">Silakan hubungi petugas di sebelah anjungan.</p>
-        <KioskButton onClick={() => send('RESET_SESSION')}>Akhiri Sesi</KioskButton>
-      </div>
-    </KioskLayout>
-  )
+  return <Assistance onHome={() => send('RESET_SESSION')} />
 }
 
-export function VisitScreen({ booking, guideId, markHandled, onEnd }) {
+function CancelSession({ open, send }) {
+  const trigger = useRef(null)
+  const resume = () => send('RESUME_IDENTIFICATION')
+  return <>
+    <KioskButton ref={trigger} onClick={() => send('REQUEST_CANCEL')}
+      className="border-destructive bg-destructive text-white active:bg-red-800">
+      <X aria-hidden="true" />Batalkan
+    </KioskButton>
+    {open && <KioskDialog title="Batalkan proses check-in?" returnFocus={trigger} onClose={resume}
+      description="Data akan dibersihkan dari layar. Jadwal kunjungan Anda tetap tersedia.">
+      <KioskButton onClick={resume}>Lanjutkan</KioskButton>
+      <KioskButton secondary onClick={() => send('RESET_SESSION')}>Ya, Batalkan</KioskButton>
+    </KioskDialog>}
+  </>
+}
+
+export function VisitScreen({ booking, guideId, markHandled, send, cancel }) {
   const [dialog, setDialog] = useState(null)
   const trigger = useRef(null)
   const fristaButton = useRef(null)
@@ -133,7 +237,7 @@ export function VisitScreen({ booking, guideId, markHandled, onEnd }) {
   }
 
   return (
-    <KioskLayout step={dialog === 'frista' ? 2 : 1}>
+    <KioskLayout step={dialog === 'frista' ? 2 : 1} footerActions={cancel}>
       <section className="mx-auto grid w-full max-w-6xl gap-5">
         <div>
           <h1 className="text-4xl font-bold">Informasi Kunjungan Pasien</h1>
@@ -148,7 +252,7 @@ export function VisitScreen({ booking, guideId, markHandled, onEnd }) {
           ))}
         </dl>
         <div className="grid gap-4 lg:grid-cols-[2fr_3fr]">
-          <KioskButton secondary onClick={e => openDialog(e, 'cancel')}>Data Tidak Sesuai</KioskButton>
+          <KioskButton secondary onClick={e => openDialog(e, 'mismatch')}>Data Tidak Sesuai</KioskButton>
           <KioskButton ref={fristaButton} className="min-h-20 text-2xl" onClick={e => openDialog(e, 'frista')}>
             <Fingerprint size={32} aria-hidden="true" /> Lanjut Verifikasi FRISTA <ArrowRight aria-hidden="true" />
           </KioskButton>
@@ -156,10 +260,10 @@ export function VisitScreen({ booking, guideId, markHandled, onEnd }) {
       </section>
       {dialog && (
         <KioskDialog
-          title={dialog === 'frista' ? 'Simulasi FRISTA' : 'Akhiri sesi ini?'}
+          title={dialog === 'frista' ? 'Simulasi FRISTA' : 'Data kunjungan tidak sesuai?'}
           description={dialog === 'frista'
-            ? 'Pratinjau tanpa akses sensor atau kamera. Check-in belum tersedia.'
-            : 'Data akan hilang dari layar. Jadwal kunjungan Anda tetap tersedia.'}
+            ? 'Pastikan data kunjungan Anda benar. Simulasi ini tidak menggunakan sensor atau kamera.'
+            : 'Periksa kode booking pada bukti pendaftaran. Jika data tetap berbeda, temui petugas di sebelah anjungan. Jadwal kunjungan Anda tidak akan dibatalkan.'}
           onClose={() => setDialog(null)}
           returnFocus={trigger}
         >
@@ -170,12 +274,14 @@ export function VisitScreen({ booking, guideId, markHandled, onEnd }) {
                 <p className="text-2xl font-semibold">Sidik jari · 1 dari 2</p>
                 <p className="text-lg">Pastikan tangan bersih dan kering. Verifikasi wajah menyusul setelah sidik jari berhasil.</p>
               </div>
-              <KioskButton onClick={() => setDialog(null)}>Tutup Pratinjau</KioskButton>
+              <KioskButton onClick={() => send('VERIFY_STARTED')}>Mulai Simulasi Sidik Jari</KioskButton>
+              <KioskButton secondary onClick={() => setDialog(null)}>Periksa Kembali Data</KioskButton>
             </>
           ) : (
-            <div className="grid grid-cols-2 gap-4">
-              <KioskButton onClick={() => setDialog(null)}>Lanjutkan Sesi</KioskButton>
-              <KioskButton secondary onClick={onEnd}>Akhiri Sesi</KioskButton>
+            <div className="grid gap-3">
+              <KioskButton onClick={() => send('REENTER_CODE')}>Masukkan Ulang Kode Booking</KioskButton>
+              <KioskButton secondary onClick={() => setDialog(null)}>Periksa Kembali Data</KioskButton>
+              <KioskButton className="border-destructive bg-destructive active:bg-red-800" onClick={() => send('RESET_SESSION')}>Akhiri Sesi</KioskButton>
             </div>
           )}
         </KioskDialog>

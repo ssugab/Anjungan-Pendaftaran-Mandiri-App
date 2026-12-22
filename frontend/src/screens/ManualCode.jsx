@@ -1,6 +1,6 @@
 import { Delete, Eraser, Search } from 'lucide-react'
 import { KioskButton } from '../components/kiosk/KioskButton'
-import { bookingLimit, keyboardRows, normalizeBooking } from '../config/booking'
+import { bookingLimit, keyboardRows, normalizeBooking, validDemoCode } from '../config/booking'
 
 export function ManualCode({ code, setCode, error, send }) {
   function edit(update) {
@@ -10,7 +10,7 @@ export function ManualCode({ code, setCode, error, send }) {
 
   function submit(e) {
     e.preventDefault()
-    send(code ? 'LOOKUP_STARTED' : 'EMPTY_CODE')
+    if (code) send(validDemoCode(code) ? 'LOOKUP_STARTED' : 'INVALID_CODE')
   }
 
   return (
@@ -36,11 +36,11 @@ export function ManualCode({ code, setCode, error, send }) {
                 edit(() => code.slice(0, selectionStart) + pasted.slice(0, available) + code.slice(selectionEnd))
               }}
               className="min-h-16 min-w-0 flex-1 rounded-2xl border-2 border-slate-400 bg-white px-5 text-2xl font-semibold focus:outline-4 focus:outline-primary" />
-            <KioskButton type="submit"><Search aria-hidden="true" />Cari Kunjungan</KioskButton>
+            <KioskButton type="submit" disabled={!code} className="disabled:cursor-default disabled:opacity-50"><Search aria-hidden="true" />Cari Kunjungan</KioskButton>
           </div>
           <div id="code-info" className="flex justify-between gap-3 text-lg text-muted-foreground">
             {error ? <span role="alert" className="text-destructive">
-              {error === 'EMPTY' ? 'Masukkan kode booking.' : 'Kode tidak ditemukan. Periksa kembali kode Anda.'}
+              {error === 'INVALID_FORMAT' ? 'Periksa format kode pada bukti pendaftaran.' : 'Kode tidak ditemukan. Periksa kembali kode Anda.'}
             </span> : <span>Huruf, angka, dan tanda hubung</span>}
             <span aria-live="polite">{code.length}/{bookingLimit} karakter</span>
           </div>

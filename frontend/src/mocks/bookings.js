@@ -20,6 +20,8 @@ export const fixtures = [
   { code: 'DEMO-PRINT-19', print: ['UNKNOWN'], printCheck: 'UNKNOWN' },
   { code: 'DEMO-PRINT-20', print: ['UNKNOWN', 'SUCCESS'], printCheck: 'FAILED' },
   { code: 'DEMO-PRINT-21', print: ['UNKNOWN'], printCheck: 'SUCCESS' },
+  { code: 'DEMO-PENDING-22', commit: 'UNKNOWN', reconciliation: 'UNKNOWN' },
+  { code: 'DEMO-REJECT-23', commit: 'UNKNOWN', reconciliation: 'REJECTED', rejection: 'SCHEDULE_CANCELLED' },
 ]
 
 export const visit = {

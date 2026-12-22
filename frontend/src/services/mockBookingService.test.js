@@ -39,6 +39,50 @@ function verify(stage) {
   vi.advanceTimersByTime(3000)
 }
 
+test('konfirmasi pembatalan menahan hasil dan reset menolak respons sesi sebelumnya', () => {
+  lookup('DEMO-VALID-01')
+  begin('fingerprint')
+  const result = { operationId: sequence, stage: 'fingerprint', bookingId: 'DEMO-VALID-01', status: 'MATCH', now: Date.now() }
+  send('REQUEST_CANCEL')
+  expect(state.session.cancelRequested).toBe(true)
+  send('VERIFY_FINISHED', result)
+  expect(state.session.fingerprint.attempts).toBe(0)
+  send('RESET_SESSION')
+  send('START_SESSION', { sessionId: 'B', method: 'manual' })
+  send('VERIFY_FINISHED', result)
+  expect(state.session.screen).toBe('IDENTIFICATION')
+  expect(state.session.booking).toBeNull()
+})
+
+test('kedaluwarsa saat menunggu wajah menghentikan verifikasi', () => {
+  lookup('DEMO-VALID-01')
+  verify('fingerprint')
+  const verified = state.session.fingerprint.verifiedAt
+  send('FINGERPRINT_EXPIRED', { now: verified + 119000 })
+  expect(state.session.screen).toBe('FACE')
+  send('FINGERPRINT_EXPIRED', { now: verified + 120000 })
+  expect(state.session.screen).toBe('HELP')
+  expect(state.session.error).toBe('EXPIRED')
+})
+
+test('T11 menolak ketukan ganda dan hasil verifikasi dari operasi lama', () => {
+  lookup('DEMO-FP-04')
+  verify('fingerprint')
+  const previous = sequence
+  begin('fingerprint')
+  const pending = state
+  begin('fingerprint')
+  expect(state).toBe(pending)
+  send('VERIFY_FINISHED', {
+    operationId: previous, stage: 'fingerprint', bookingId: 'DEMO-FP-04', status: 'MATCH', now: Date.now(),
+  })
+  expect(state).toBe(pending)
+  service.verify(state.session, event => send(event.type, event))
+  vi.advanceTimersByTime(3000)
+  expect(state.session.screen).toBe('FACE')
+  expect(state.session.fingerprint.attempts).toBe(2)
+})
+
 test('wajah sebelum sidik jari dan hasil booking lain diabaikan', () => {
   lookup('DEMO-VALID-01')
   const initial = state
@@ -128,6 +172,59 @@ test('respons hilang, status tetap dapat diperiksa setelah reset tanpa duplikasi
   expect(state.session.booking).toBeNull()
 })
 
+test.each([
+  ['DEMO-VALID-01', 'COMMITTED', 'DOCUMENT'],
+  ['DEMO-CHANGED-15', 'INELIGIBLE', 'HELP'],
+  ['DEMO-UNCERTAIN-16', 'UNCERTAIN', 'HELP'],
+  ['DEMO-TIMEOUT-07', 'COMMITTED', 'DOCUMENT'],
+  ['DEMO-PENDING-22', 'UNKNOWN', 'HELP'],
+  ['DEMO-REJECT-23', 'REJECTED', 'HELP'],
+])('finalisasi dua detik dan pemeriksaan operasi yang sama %s', (code, status, screen) => {
+  lookup(code)
+  verify('fingerprint')
+  verify('face')
+  const operationId = 'arrival'
+  send('COMMIT_STARTED', { operationId, now: Date.now() })
+  const pending = state
+  send('COMMIT_STARTED', { operationId: 'duplicate', now: Date.now() })
+  send('REQUEST_CANCEL')
+  send('COMMIT_FINISHED', { operationId: 'old', status: 'COMMITTED' })
+  expect(state).toBe(pending)
+  const receive = event => send(event.type, event)
+  service.finalize(state.session, receive)
+  vi.advanceTimersByTime(1999)
+  expect(state.session.screen).toBe('FINALIZING')
+  vi.advanceTimersByTime(1)
+  if (['DEMO-TIMEOUT-07', 'DEMO-PENDING-22', 'DEMO-REJECT-23'].includes(code)) {
+    expect(state.session.screen).toBe('CHECKING_ARRIVAL')
+    expect(state.session.operationId).toBe(operationId)
+    service.finalize(state.session, receive)
+    vi.advanceTimersByTime(1000)
+  }
+  expect(state.session.screen).toBe(screen)
+  expect(state.arrival).toEqual({ operationId, status })
+  expect(vi.getTimerCount()).toBe(0)
+  if (status === 'UNKNOWN' || status === 'REJECTED') {
+    if (status === 'REJECTED') expect(state.session.rejection).toBe('SCHEDULE_CANCELLED')
+    lookup(code)
+    expect(state.session.error).toBe(status)
+    if (status === 'REJECTED') expect(state.session.rejection).toBe('SCHEDULE_CANCELLED')
+  }
+})
+
+test('sidik jari kedaluwarsa saat finalisasi tidak menghasilkan kedatangan', () => {
+  lookup('DEMO-VALID-01')
+  verify('fingerprint')
+  verify('face')
+  vi.advanceTimersByTime(116000)
+  send('COMMIT_STARTED', { operationId: 'op', now: Date.now() })
+  service.finalize(state.session, event => send(event.type, event))
+  vi.advanceTimersByTime(2000)
+  expect(state.session.error).toBe('EXPIRED')
+  lookup('DEMO-VALID-01')
+  expect(state.session.screen).toBe('CONFIRMATION')
+})
+
 function prepareDocument(code) {
   lookup(code)
   verify('fingerprint')
@@ -190,6 +287,20 @@ test.each([
     await printOnce('retry')
     expect(state.session.screen).toBe('SUCCESS')
   }
+})
+
+test('respons cetak pertama yang terlambat tidak menyelesaikan cetak ulang', async () => {
+  prepareDocument('DEMO-PRINT-06')
+  await printOnce('first')
+  send('PRINT_STARTED', { operationId: 'retry' })
+  const retry = state
+  send('PRINT_FINISHED', { operationId: 'first', status: 'SUCCESS' })
+  expect(state).toBe(retry)
+  const result = service.print(state)
+  await vi.advanceTimersByTimeAsync(3000)
+  send('PRINT_FINISHED', { operationId: 'retry', status: await result })
+  expect(state.session.screen).toBe('SUCCESS')
+  expect(state.arrival).toBe(retry.arrival)
 })
 
 test('gagal terbit tidak menjalankan timer cetak', async () => {

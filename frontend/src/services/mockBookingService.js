@@ -4,6 +4,7 @@ import { fingerprintValid } from '../domain/kioskReducer'
 
 export function createBookingService() {
   const arrivals = new Map([['DEMO-DONE-03', { status: 'COMMITTED' }]])
+  const unresolved = new Map()
 
   function verify(session, onResult) {
     const stage = session.screen === 'CONFIRMATION' ? 'fingerprint' : 'face'
@@ -23,20 +24,38 @@ export function createBookingService() {
     const bookingId = session.booking?.id
     const item = fixtures.find(entry => entry.code === bookingId)
     const finalizing = session.screen === 'FINALIZING' && session.operationId === operationId
-    if (!session.id || !operationId || !item || item.status || (!finalizing && session.screen !== 'VERIFIED') ||
+    if (!session.id || !operationId || session.cancelRequested || !item || item.status || (!finalizing && session.screen !== 'VERIFIED') ||
         !Number.isFinite(session.face.verifiedAt) || session.face.verifiedAt < session.fingerprint.verifiedAt ||
         session.face.verifiedAt > Date.now() || !fingerprintValid(session, Date.now())) return 'REJECTED'
     if (item.recheck) return item.recheck
     if (arrivals.has(bookingId)) return 'ALREADY_COMMITTED'
+    if (unresolved.has(bookingId)) return 'UNKNOWN'
+    if (item.reconciliation) {
+      unresolved.set(bookingId, { sessionId: session.id, operationId, status: item.reconciliation, rejection: item.rejection })
+      return 'UNKNOWN'
+    }
     arrivals.set(bookingId, { sessionId: session.id, operationId, status: 'COMMITTED' })
     return item.commit ?? 'COMMITTED'
   }
 
   function checkStatus(bookingId, sessionId, operationId) {
-    const record = arrivals.get(bookingId)
+    const record = arrivals.get(bookingId) ?? unresolved.get(bookingId)
     if (!sessionId || !operationId || record?.sessionId !== sessionId ||
         record.operationId !== operationId) return 'UNKNOWN'
     return record.status
+  }
+
+  function finalize(session, onResult) {
+    const { id: sessionId, operationId, screen } = session
+    const checking = screen === 'CHECKING_ARRIVAL'
+    if (!checking && screen !== 'FINALIZING') throw new Error('Tahap finalisasi tidak valid')
+    const timer = setTimeout(() => {
+      const status = checking ? checkStatus(session.booking.id, sessionId, operationId)
+        : fingerprintValid(session, Date.now()) ? commit(session, operationId) : 'EXPIRED'
+      const rejection = checking && status === 'REJECTED' ? unresolved.get(session.booking.id)?.rejection : undefined
+      onResult({ type: checking ? 'COMMIT_CHECKED' : 'COMMIT_FINISHED', sessionId, operationId, status, rejection })
+    }, checking ? timings.statusCheck : timings.finalization)
+    return () => clearTimeout(timer)
   }
 
   async function print({ session, arrival, document }, signal) {
@@ -89,6 +108,10 @@ export function createBookingService() {
       const item = fixtures.find(entry => entry.code === key)
       if (!item) return onResult({ status: key ? 'NOT_FOUND' : 'EMPTY' })
       if (arrivals.has(key)) return onResult({ status: 'ALREADY_COMMITTED' })
+      if (unresolved.has(key)) {
+        const { status, rejection } = unresolved.get(key)
+        return onResult({ status, rejection })
+      }
       if (item.status) return onResult({ status: item.status })
       onResult({
         status: 'ELIGIBLE',
@@ -98,7 +121,7 @@ export function createBookingService() {
     return () => clearTimeout(timer)
   }
 
-  return { lookup, verify, commit, checkStatus, print, checkPrint }
+  return { lookup, verify, commit, checkStatus, finalize, print, checkPrint }
 }
 
 export const bookingService = createBookingService()
