@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+*.local
+.env*
+*.log
+docs/PERTANYAAN_MENTOR_DAN_SENIOR_IT.md
+docs/Panduan_APM_dan_SDLC_v0.1.docx
+APM_System_Design.docx

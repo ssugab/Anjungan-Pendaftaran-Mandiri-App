@@ -1,0 +1,104 @@
+import { fixtures, visit } from '../mocks/bookings'
+import { timings } from '../config/timings'
+import { fingerprintValid } from '../domain/kioskReducer'
+
+export function createBookingService() {
+  const arrivals = new Map([['DEMO-DONE-03', { status: 'COMMITTED' }]])
+
+  function verify(session, onResult) {
+    const stage = session.screen === 'CONFIRMATION' ? 'fingerprint' : 'face'
+    const bookingId = session.booking?.id
+    const item = fixtures.find(entry => entry.code === bookingId)
+    if (!session.id || !session.operationId || !item || item.status ||
+        !['CONFIRMATION', 'FACE'].includes(session.screen)) throw new Error('Tahap verifikasi tidak valid')
+    const status = item[stage]?.[session[stage].attempts] ?? 'MATCH'
+    const timer = setTimeout(() => onResult({
+      type: 'VERIFY_FINISHED', stage, bookingId, status, now: Date.now(),
+      sessionId: session.id, operationId: session.operationId,
+    }), timings[stage])
+    return () => clearTimeout(timer)
+  }
+
+  function commit(session, operationId) {
+    const bookingId = session.booking?.id
+    const item = fixtures.find(entry => entry.code === bookingId)
+    const finalizing = session.screen === 'FINALIZING' && session.operationId === operationId
+    if (!session.id || !operationId || !item || item.status || (!finalizing && session.screen !== 'VERIFIED') ||
+        !Number.isFinite(session.face.verifiedAt) || session.face.verifiedAt < session.fingerprint.verifiedAt ||
+        session.face.verifiedAt > Date.now() || !fingerprintValid(session, Date.now())) return 'REJECTED'
+    if (item.recheck) return item.recheck
+    if (arrivals.has(bookingId)) return 'ALREADY_COMMITTED'
+    arrivals.set(bookingId, { sessionId: session.id, operationId, status: 'COMMITTED' })
+    return item.commit ?? 'COMMITTED'
+  }
+
+  function checkStatus(bookingId, sessionId, operationId) {
+    const record = arrivals.get(bookingId)
+    if (!sessionId || !operationId || record?.sessionId !== sessionId ||
+        record.operationId !== operationId) return 'UNKNOWN'
+    return record.status
+  }
+
+  async function print({ session, arrival, document }, signal) {
+    const code = session.booking?.id
+    const record = arrivals.get(code)
+    if (session.screen !== 'PRINTING' || !session.operationId || arrival.status !== 'COMMITTED' ||
+        checkStatus(code, session.id, arrival.operationId) !== 'COMMITTED' || signal?.aborted) return 'BLOCKED'
+    const item = fixtures.find(entry => entry.code === code)
+    if (!record.document) {
+      if (item.issue) return item.issue
+      record.document = { receipt: record.operationId, queue: visit.queue, attempts: 0, status: 'READY' }
+    }
+    const sheet = record.document
+    if (sheet.attempts !== document.reprintCount || sheet.attempts >= 2 ||
+        !['READY', 'FAILED'].includes(sheet.status)) return 'BLOCKED'
+    sheet.status = 'PRINTING'
+    sheet.operationId = session.operationId
+    const outcome = item.print?.[sheet.attempts] ?? 'SUCCESS'
+    sheet.attempts += 1
+    await new Promise(resolve => {
+      const timer = setTimeout(() => {
+        signal?.removeEventListener('abort', cancel)
+        resolve()
+      }, timings.print)
+      function cancel() {
+        clearTimeout(timer)
+        resolve()
+      }
+      signal?.addEventListener('abort', cancel, { once: true })
+    })
+    sheet.status = signal?.aborted ? 'UNKNOWN' : outcome
+    return sheet.status
+  }
+
+  function checkPrint(session) {
+    const code = session.booking?.id
+    const record = arrivals.get(code)
+    if (!session.id || !session.operationId || record?.sessionId !== session.id ||
+        record.document?.operationId !== session.operationId) return 'UNKNOWN'
+    const sheet = record.document
+    if (sheet.status === 'UNKNOWN') {
+      sheet.status = fixtures.find(entry => entry.code === code).printCheck ?? 'UNKNOWN'
+    }
+    return sheet.status
+  }
+
+  function lookup(code, onResult) {
+    const key = code.trim().toUpperCase()
+    const timer = setTimeout(() => {
+      const item = fixtures.find(entry => entry.code === key)
+      if (!item) return onResult({ status: key ? 'NOT_FOUND' : 'EMPTY' })
+      if (arrivals.has(key)) return onResult({ status: 'ALREADY_COMMITTED' })
+      if (item.status) return onResult({ status: item.status })
+      onResult({
+        status: 'ELIGIBLE',
+        booking: { ...visit, id: key, maskedCode: 'DEMO-••••-' + key.slice(-2) },
+      })
+    }, timings.lookup)
+    return () => clearTimeout(timer)
+  }
+
+  return { lookup, verify, commit, checkStatus, print, checkPrint }
+}
+
+export const bookingService = createBookingService()

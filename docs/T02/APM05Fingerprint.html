@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APM-05: Verifikasi Sidik Jari — RSUD Eka Candrarini</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="464c6ce7ec81f5b9===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#115E59',
+        'on-primary-dark': '#FFFFFF',
+        'primary-light': '#CCFBF1',
+        'on-primary-light': '#115E59',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'on-surface-variant': '#475569',
+        'surface-container-low': '#F1F5F9',
+        'surface-container': '#E2E8F0',
+        'outline': '#CBD5E1',
+        'outline-strong': '#94A3B8',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'button': '16px',
+        'card': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['22px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'touch-press': '100ms',
+        'state-fade': '200ms',
+      },
+      transitionDelay: {
+        'touch-press': '0ms',
+        'state-fade': '0ms',
+      },
+      transitionTimingFunction: {
+        'touch-press': 'ease-out',
+        'state-fade': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen w-full flex flex-col justify-between bg-background">
+
+    <!-- Persistent Header -->
+    <header class="w-full bg-surface border-b-2 border-outline px-lg xl:px-2xl py-sm xl:py-md flex items-center justify-between gap-lg shrink-0">
+      <div class="flex items-center gap-md">
+        <div class="w-[56px] h-[56px] xl:w-[64px] xl:h-[64px] rounded-DEFAULT bg-primary-light text-on-primary-light border-2 border-primary flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="14" y="4" width="8" height="28" rx="2" fill="#0F766E"></rect>
+            <rect x="4" y="14" width="28" height="8" rx="2" fill="#0F766E"></rect>
+            <circle cx="18" cy="18" r="3" fill="#CCFBF1"></circle>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">RSUD Eka Candrarini</span>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Anjungan Pendaftaran Mandiri (APM)</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-md xl:gap-lg">
+        <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-warning-container text-on-warning-container border border-warning font-label text-label-sm" data-design-text-token="label-sm">
+          Mode simulasi
+        </span>
+        <div class="text-right hidden md:flex flex-col">
+          <span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">Senin, 21 Des 2026</span>
+          <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">07:36 WIB</span>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;cancel-modal&#39;).hidden = false" class="inline-flex items-center justify-center gap-sm min-h-[56px] xl:min-h-[64px] px-lg bg-surface text-error rounded-button font-label text-label-md border-2 border-error">
+          <span class="material-symbols-outlined text-[26px]" aria-hidden="true">close</span>
+          <span data-design-text-token="label-md">Batalkan</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Horizontal Stepper -->
+    <nav aria-label="Tahapan Check-in" class="w-full bg-surface-container-low border-b border-outline px-lg xl:px-2xl py-sm shrink-0">
+      <ol class="max-w-[1440px] mx-auto grid grid-cols-4 gap-md">
+        <li class="flex items-center gap-sm px-md py-xs rounded-DEFAULT bg-success-container text-on-success-container border border-success">
+          <span class="material-symbols-outlined text-[22px] shrink-0" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Identifikasi</span>
+        </li>
+        <li class="flex items-center gap-sm px-md py-xs rounded-DEFAULT bg-primary text-on-primary">
+          <span class="w-[32px] h-[32px] rounded-full bg-on-primary text-primary font-label text-label-sm flex items-center justify-center shrink-0">2</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Verifikasi</span>
+        </li>
+        <li class="flex items-center gap-sm px-md py-xs rounded-DEFAULT bg-surface text-on-surface-variant border border-outline">
+          <span class="w-[32px] h-[32px] rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm flex items-center justify-center shrink-0">3</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Check-in</span>
+        </li>
+        <li class="flex items-center gap-sm px-md py-xs rounded-DEFAULT bg-surface text-on-surface-variant border border-outline">
+          <span class="w-[32px] h-[32px] rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm flex items-center justify-center shrink-0">4</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Dokumen</span>
+        </li>
+      </ol>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-lg xl:px-2xl py-md xl:py-lg flex flex-col justify-between gap-md xl:gap-lg">
+      <div class="flex items-center justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-display text-display-lg-mobile xl:text-display-lg text-on-surface" data-design-text-token="display-lg">Verifikasi Sidik Jari</h1>
+          <p class="font-body text-body-md xl:text-body-lg text-on-surface-variant" data-design-text-token="body-lg">
+            Letakkan jari Anda pada alat pemindai sidik jari.
+          </p>
+        </div>
+        <div class="px-lg py-sm rounded-full bg-primary-light text-on-primary-light border border-primary font-label text-label-md shrink-0">
+          <span data-design-text-token="label-md">Verifikasi 1 dari 2</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg xl:gap-xl items-stretch flex-1">
+        <!-- Left: Instructional Hand & Fingerprint Scanner Illustration -->
+        <section class="lg:col-span-7 bg-surface border-2 border-outline rounded-card p-lg xl:p-xl flex flex-col items-center justify-center gap-md xl:gap-lg text-center">
+          <div class="w-full max-w-[460px] h-[220px] xl:h-[260px] rounded-card bg-surface-container-low border-2 border-outline flex items-center justify-center p-lg" aria-hidden="true">
+            <svg width="340" height="220" viewBox="0 0 340 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Scanner Base -->
+              <rect x="60" y="140" width="220" height="52" rx="12" fill="#0F172A"></rect>
+              <rect x="115" y="128" width="110" height="22" rx="6" fill="#0F766E"></rect>
+              <ellipse cx="170" cy="132" rx="42" ry="8" fill="#CCFBF1"></ellipse>
+              <!-- Stylized Finger Pressing Sensor -->
+              <rect x="148" y="34" width="44" height="94" rx="22" fill="#FFFFFF" stroke="#0F766E" stroke-width="5"></rect>
+              <path d="M160 88C160 80 180 80 180 88" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
+              <path d="M156 98C156 86 184 86 184 98" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
+              <path d="M164 108C164 100 176 100 176 108" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
+              <!-- Downward Cue -->
+              <path d="M250 56V102M250 102L238 90M250 102L262 90" stroke="#0F766E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col gap-xs max-w-xl">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+              Tempelkan Jari Telunjuk Kanan atau Kiri
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Tahan jari Anda dengan tenang di atas kaca pemindai hingga proses selesai.
+            </p>
+          </div>
+          <!-- Hand Hygiene Reminder -->
+          <div class="w-full max-w-xl flex items-center gap-md px-lg py-md rounded-DEFAULT bg-warning-container text-on-warning-container border border-warning text-left">
+            <span class="material-symbols-outlined text-[28px] shrink-0" aria-hidden="true">clean_hands</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">
+              Pastikan tangan bersih dan kering sebelum menyentuh pemindai.
+            </span>
+          </div>
+        </section>
+
+        <!-- Right: Attempt Counter & Verification States -->
+        <section class="lg:col-span-5 bg-surface border-2 border-outline rounded-card p-lg xl:p-xl flex flex-col justify-between gap-lg">
+          <!-- Attempt Counter -->
+          <div class="flex items-center justify-between px-lg py-md rounded-DEFAULT bg-surface-container-low border border-outline">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Batas Percobaan</span>
+            <span id="attempt-counter" class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">Percobaan 1 dari 3</span>
+          </div>
+
+          <!-- State: Waiting -->
+          <div id="bio-state-waiting" class="flex flex-col gap-lg my-auto">
+            <div role="alert" class="flex items-start gap-md p-lg rounded-DEFAULT bg-primary-light text-on-primary-light border-2 border-primary">
+              <span class="material-symbols-outlined text-[36px] shrink-0" aria-hidden="true">fingerprint</span>
+              <div class="flex flex-col gap-xs">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Menunggu Sidik Jari</span>
+                <span class="font-body text-body-sm" data-design-text-token="body-sm">Silakan tempelkan jari Anda pada pemindai untuk melanjutkan.</span>
+              </div>
+            </div>
+            <button type="button" onclick="simulateFingerScan()" class="w-full min-h-[72px] xl:min-h-[84px] bg-primary text-on-primary rounded-button font-label text-label-lg flex items-center justify-center gap-md">
+              <span class="material-symbols-outlined text-[28px]" aria-hidden="true">fingerprint</span>
+              <span data-design-text-token="label-lg">Pindai Sidik Jari</span>
+            </button>
+          </div>
+
+          <!-- State: Processing -->
+          <div id="bio-state-processing" hidden class="flex flex-col items-center text-center gap-lg my-auto">
+            <div role="progressbar" aria-label="Memverifikasi sidik jari" class="w-[72px] h-[72px] rounded-full border-4 border-primary-light border-t-primary animate-spin"></div>
+            <div class="flex flex-col gap-xs">
+              <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Memverifikasi Sidik Jari...</span>
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Jangan angkat jari Anda terlebih dahulu.</span>
+            </div>
+          </div>
+
+          <!-- State: Success -->
+          <div id="bio-state-success" hidden class="flex flex-col gap-lg my-auto">
+            <div role="alert" class="flex items-start gap-md p-lg rounded-DEFAULT bg-success-container text-on-success-container border-2 border-success">
+              <span class="material-symbols-outlined text-[36px] shrink-0" aria-hidden="true">check_circle</span>
+              <div class="flex flex-col gap-xs">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Verifikasi Sidik Jari Berhasil</span>
+                <span class="font-body text-body-sm" data-design-text-token="body-sm">Identitas terkonfirmasi. Lanjutkan ke verifikasi wajah (2 dari 2).</span>
+              </div>
+            </div>
+            <a href="../apm-06-face-recognition/APM06FaceRecognition.html" class="w-full min-h-[72px] xl:min-h-[84px] bg-primary text-on-primary rounded-button flex items-center justify-center gap-md font-label text-label-lg">
+              <span data-design-text-token="label-lg">Lanjut Verifikasi Wajah</span>
+              <span class="material-symbols-outlined text-[28px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <!-- State: Failed (Retryable up to 3 attempts) -->
+          <div id="bio-state-error" hidden class="flex flex-col gap-lg my-auto">
+            <div role="alert" class="flex items-start gap-md p-lg rounded-DEFAULT bg-error-container text-on-error-container border-2 border-error">
+              <span class="material-symbols-outlined text-[36px] shrink-0" aria-hidden="true">error</span>
+              <div class="flex flex-col gap-xs">
+                <span class="font-label text-label-md" data-design-text-token="label-md">Sidik Jari Belum Cocok</span>
+                <span id="bio-error-msg" class="font-body text-body-sm" data-design-text-token="body-sm">Pastikan tangan bersih dan kering, lalu coba kembali.</span>
+              </div>
+            </div>
+            <button id="bio-retry-btn" type="button" onclick="retryFingerScan()" class="w-full min-h-[72px] xl:min-h-[80px] bg-primary text-on-primary rounded-button font-label text-label-lg">
+              <span data-design-text-token="label-lg">Coba Sidik Jari Lagi</span>
+            </button>
+            <a id="bio-staff-link" hidden href="../apm-10-error-states/APM10ErrorStates.html?scenario=verification" class="w-full min-h-[72px] xl:min-h-[80px] bg-surface text-primary border-2 border-primary rounded-button font-label text-label-lg flex items-center justify-center">
+              <span data-design-text-token="label-lg">Lihat Arahan Petugas</span>
+            </a>
+          </div>
+
+          <div class="pt-md border-t border-outline flex items-center gap-sm text-on-surface-variant">
+            <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">info</span>
+            <span class="font-body text-body-sm" data-design-text-token="body-sm">Jika gagal 3 kali, silakan minta bantuan petugas di sebelah anjungan.</span>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Persistent Footer -->
+    <footer class="w-full bg-surface border-t-2 border-outline px-lg xl:px-2xl py-sm xl:py-md flex items-center justify-between gap-lg shrink-0">
+      <div class="flex items-center gap-sm text-on-surface-variant">
+        <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">info</span>
+        <span class="font-body text-body-sm" data-design-text-token="body-sm">
+          Butuh bantuan? Silakan minta bantuan petugas di sebelah anjungan.
+        </span>
+      </div>
+      <span class="font-body text-body-sm text-on-surface-variant shrink-0" data-design-text-token="body-sm">RSUD Eka Candrarini • Surabaya</span>
+    </footer>
+  </div>
+
+  <!-- Cancel Confirmation Modal -->
+  <div id="cancel-modal" hidden class="fixed inset-0 z-50 bg-on-surface/60 flex items-center justify-center p-xl">
+    <div class="bg-surface border-2 border-outline rounded-card p-2xl max-w-xl w-full flex flex-col gap-lg">
+      <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Batalkan Verifikasi?</h2>
+      <p class="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">
+        Proses verifikasi akan dihentikan dan Anda kembali ke layar utama.
+      </p>
+      <div class="grid grid-cols-2 gap-md pt-md">
+        <button type="button" onclick="document.getElementById(&#39;cancel-modal&#39;).hidden = true" class="min-h-[72px] xl:min-h-[80px] bg-surface text-on-surface border-2 border-outline rounded-button font-label text-label-lg">
+          <span data-design-text-token="label-lg">Lanjutkan</span>
+        </button>
+        <a href="../apm-01-welcome/APM01Welcome.html" class="min-h-[72px] xl:min-h-[80px] bg-error text-on-error rounded-button font-label text-label-lg flex items-center justify-center">
+          <span data-design-text-token="label-lg">Ya, Batalkan</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15-Second Inactivity Warning Modal -->
+  <div id="inactivity-modal" hidden class="fixed inset-0 z-50 bg-on-surface/60 flex items-center justify-center p-xl">
+    <div class="bg-surface border-2 border-outline rounded-card p-2xl max-w-xl w-full flex flex-col gap-lg">
+      <div class="flex items-center gap-md">
+        <div class="w-[56px] h-[56px] rounded-DEFAULT bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[32px]" aria-hidden="true">timer</span>
+        </div>
+        <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Apakah Anda Masih di Sini?</h2>
+      </div>
+      <p class="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">
+        Demi menjaga privasi data Anda, sesi akan berakhir otomatis dalam <strong id="inactivity-sec" class="text-on-surface tabular-nums">15</strong> detik karena tidak ada aktivitas.
+      </p>
+      <div class="grid grid-cols-2 gap-md pt-md">
+        <a href="../apm-01-welcome/APM01Welcome.html" class="min-h-[72px] xl:min-h-[80px] bg-surface text-error border-2 border-error rounded-button font-label text-label-lg flex items-center justify-center">
+          <span data-design-text-token="label-lg">Akhiri Sesi</span>
+        </a>
+        <button type="button" onclick="continueSession()" class="min-h-[72px] xl:min-h-[80px] bg-primary text-on-primary rounded-button font-label text-label-lg">
+          <span data-design-text-token="label-lg">Lanjutkan Sesi</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <a id="inactivity-end-link" href="../apm-01-welcome/APM01Welcome.html" hidden tabindex="-1" aria-hidden="true"></a>
+
+  <script>
+    var attempts = 1;
+    var maxAttempts = 3;
+    function setBioState(state) {
+      ['waiting', 'processing', 'success', 'error'].forEach(function (s) {
+        document.getElementById('bio-state-' + s).hidden = (s !== state);
+      });
+    }
+    function simulateFingerScan() {
+      setBioState('processing');
+      setTimeout(function () {
+        setBioState('success');
+      }, 3000);
+    }
+    function retryFingerScan() {
+      if (attempts < maxAttempts) {
+        attempts += 1;
+        document.getElementById('attempt-counter').textContent = 'Percobaan ' + attempts + ' dari ' + maxAttempts;
+        setBioState('waiting');
+      } else {
+        document.getElementById('bio-error-msg').textContent = 'Batas maksimal 3 percobaan telah tercapai. Silakan minta bantuan petugas di sebelah anjungan.';
+        document.getElementById('bio-retry-btn').hidden = true;
+        document.getElementById('bio-staff-link').hidden = false;
+      }
+    }
+
+    var idleTimeout, warningInterval, warnSec = 15;
+    function resetInactivity() {
+      clearTimeout(idleTimeout);
+      if (!document.getElementById('inactivity-modal').hidden) return;
+      idleTimeout = setTimeout(showInactivityWarning, 75000);
+    }
+    function showInactivityWarning() {
+      warnSec = 15;
+      document.getElementById('inactivity-sec').textContent = '15';
+      document.getElementById('inactivity-modal').hidden = false;
+      clearInterval(warningInterval);
+      warningInterval = setInterval(function () {
+        warnSec -= 1;
+        document.getElementById('inactivity-sec').textContent = String(warnSec);
+        if (warnSec <= 0) {
+          clearInterval(warningInterval);
+          var endLink = document.getElementById('inactivity-end-link');
+          if (endLink) endLink.click();
+        }
+      }, 1000);
+    }
+    function continueSession() {
+      clearInterval(warningInterval);
+      document.getElementById('inactivity-modal').hidden = true;
+      resetInactivity();
+    }
+    ['click', 'touchstart', 'keydown'].forEach(function (evt) {
+      document.addEventListener(evt, resetInactivity, { passive: true });
+    });
+    resetInactivity();
+  </script>
+
+
+</body></html>

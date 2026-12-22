@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@media (prefers-reduced-motion: no-preference) {
+  .kiosk { animation: fade-in 180ms ease-out; }
+  @keyframes fade-in { from { opacity: 0; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+}
+
+@font-face {
+  font-family: "Inter Variable";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+@theme {
+  --font-sans: "Inter Variable", sans-serif;
+  --color-background: #f8fafc;
+  --color-foreground: #0f172a;
+  --color-primary: #0f766e;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #ccfbf1;
+  --color-secondary-foreground: #115e59;
+  --color-muted-foreground: #475569;
+  --color-destructive: #b91c1c;
+  --color-ring: #0f766e;
+}
