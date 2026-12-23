@@ -5,11 +5,16 @@ import { fingerprintValid } from '../domain/kioskReducer'
 export function createBookingService() {
   const arrivals = new Map([['DEMO-DONE-03', { status: 'COMMITTED' }]])
   const unresolved = new Map()
+  let demoNumber = 1
+
+  function fixtureFor(bookingId) {
+    return fixtures.find(entry => entry.code === bookingId?.split(':')[0])
+  }
 
   function verify(session, onResult) {
     const stage = session.screen === 'CONFIRMATION' ? 'fingerprint' : 'face'
     const bookingId = session.booking?.id
-    const item = fixtures.find(entry => entry.code === bookingId)
+    const item = fixtureFor(bookingId)
     if (!session.id || !session.operationId || !item || item.status ||
         !['CONFIRMATION', 'FACE'].includes(session.screen)) throw new Error('Tahap verifikasi tidak valid')
     const status = item[stage]?.[session[stage].attempts] ?? 'MATCH'
@@ -22,7 +27,7 @@ export function createBookingService() {
 
   function commit(session, operationId) {
     const bookingId = session.booking?.id
-    const item = fixtures.find(entry => entry.code === bookingId)
+    const item = fixtureFor(bookingId)
     const finalizing = session.screen === 'FINALIZING' && session.operationId === operationId
     if (!session.id || !operationId || session.cancelRequested || !item || item.status || (!finalizing && session.screen !== 'VERIFIED') ||
         !Number.isFinite(session.face.verifiedAt) || session.face.verifiedAt < session.fingerprint.verifiedAt ||
@@ -34,6 +39,7 @@ export function createBookingService() {
       unresolved.set(bookingId, { sessionId: session.id, operationId, status: item.reconciliation, rejection: item.rejection })
       return 'UNKNOWN'
     }
+    if (item.repeatable) demoNumber += 1
     arrivals.set(bookingId, { sessionId: session.id, operationId, status: 'COMMITTED' })
     return item.commit ?? 'COMMITTED'
   }
@@ -63,10 +69,11 @@ export function createBookingService() {
     const record = arrivals.get(code)
     if (session.screen !== 'PRINTING' || !session.operationId || arrival.status !== 'COMMITTED' ||
         checkStatus(code, session.id, arrival.operationId) !== 'COMMITTED' || signal?.aborted) return 'BLOCKED'
-    const item = fixtures.find(entry => entry.code === code)
+    const item = fixtureFor(code)
     if (!record.document) {
       if (item.issue) return item.issue
-      record.document = { receipt: record.operationId, queue: visit.queue, attempts: 0, status: 'READY' }
+      const { queue, clinic, date, time } = session.booking
+      record.document = { receipt: record.operationId, queue, clinic, date, time, attempts: 0, status: 'READY' }
     }
     const sheet = record.document
     if (sheet.attempts !== document.reprintCount || sheet.attempts >= 2 ||
@@ -97,7 +104,7 @@ export function createBookingService() {
         record.document?.operationId !== session.operationId) return 'UNKNOWN'
     const sheet = record.document
     if (sheet.status === 'UNKNOWN') {
-      sheet.status = fixtures.find(entry => entry.code === code).printCheck ?? 'UNKNOWN'
+      sheet.status = fixtureFor(code).printCheck ?? 'UNKNOWN'
     }
     return sheet.status
   }
@@ -107,7 +114,9 @@ export function createBookingService() {
     const timer = setTimeout(() => {
       const item = fixtures.find(entry => entry.code === key)
       if (!item) return onResult({ status: key ? 'NOT_FOUND' : 'EMPTY' })
-      if (arrivals.has(key)) return onResult({ status: 'ALREADY_COMMITTED' })
+      // Kode latihan menunjuk booking baru setelah kedatangan sebelumnya tercatat.
+      const id = item.repeatable && demoNumber > 1 ? key + ':' + demoNumber : key
+      if (arrivals.has(id)) return onResult({ status: 'ALREADY_COMMITTED' })
       if (unresolved.has(key)) {
         const { status, rejection } = unresolved.get(key)
         return onResult({ status, rejection })
@@ -115,7 +124,7 @@ export function createBookingService() {
       if (item.status) return onResult({ status: item.status })
       onResult({
         status: 'ELIGIBLE',
-        booking: { ...visit, id: key, maskedCode: 'DEMO-••••-' + key.slice(-2) },
+        booking: { ...visit, id, maskedCode: 'DEMO-••••-' + key.slice(-2) },
       })
     }, timings.lookup)
     return () => clearTimeout(timer)

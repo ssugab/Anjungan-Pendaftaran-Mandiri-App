@@ -1,5 +1,5 @@
 export const fixtures = [
-  { code: 'DEMO-VALID-01' },
+  { code: 'DEMO-VALID-01', repeatable: true },
   { code: 'DEMO-LATE-02', status: 'INELIGIBLE' },
   { code: 'DEMO-DONE-03', status: 'ALREADY_COMMITTED' },
   { code: 'DEMO-FP-04', fingerprint: ['MISMATCH', 'MATCH'] },

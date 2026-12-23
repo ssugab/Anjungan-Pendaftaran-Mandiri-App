@@ -1,4 +1,4 @@
-import { Keyboard, ScanBarcode, ScanLine, ShieldCheck } from 'lucide-react'
+import { Keyboard, ScanBarcode, ScanLine } from 'lucide-react'
 import { KioskLayout } from '../components/kiosk/KioskLayout'
 
 const choices = [
@@ -13,9 +13,6 @@ export function Welcome({ onStart }) {
     <KioskLayout>
       <section className="mx-auto grid w-full max-w-[1344px] gap-[clamp(24px,4vh,48px)] text-center">
         <div className="grid justify-items-center gap-3">
-          <p className="flex items-center gap-2 rounded-full border border-primary bg-secondary px-5 py-2 text-lg font-semibold text-secondary-foreground">
-            <ShieldCheck aria-hidden="true" /> Untuk pasien yang sudah memiliki jadwal kunjungan
-          </p>
           <h1 className="text-[clamp(36px,5vh,56px)] leading-tight font-bold tracking-tight">Selamat Datang di RSUD Eka Candrarini</h1>
           <p className="text-2xl text-muted-foreground">Pilih cara check-in di bawah ini untuk memulai.</p>
         </div>

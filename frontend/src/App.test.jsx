@@ -10,7 +10,10 @@ import { Documents } from './screens/Documents'
 test.each(['PRINTING', 'CHECKING_PRINT', 'PRINT_FAILED', 'SUCCESS'])('instruksi dokumen sesuai status %s', screen => {
   const html = renderToStaticMarkup(<Documents session={{ screen, booking: visit }} />)
   expect(html.includes('Silakan ambil')).toBe(screen === 'SUCCESS')
-  expect(html.includes(visit.queue)).toBe(screen === 'SUCCESS')
+  for (const detail of [visit.queue, visit.clinic, visit.date, visit.time]) {
+    expect(html.includes(detail)).toBe(screen === 'SUCCESS')
+  }
+  expect(html).not.toContain(visit.name)
   expect(html.includes('Cetak Ulang')).toBe(screen === 'PRINT_FAILED')
 })
 
@@ -55,6 +58,7 @@ test('Welcome menampilkan dua jalur tanpa tahap atau data kunjungan', () => {
   const html = renderToStaticMarkup(<App />)
   expect(html).toContain('Pilih Pindai Barcode')
   expect(html).toContain('Ketik Kode Booking')
+  expect(html).not.toContain('Untuk pasien yang sudah memiliki jadwal kunjungan')
   expect(html).not.toContain('Tahap check-in')
   expect(html).not.toContain(visit.name)
 })
@@ -63,6 +67,8 @@ test('konfirmasi menampilkan tujuh data hasil lookup', () => {
   const html = renderToStaticMarkup(<VisitScreen booking={{ ...visit, maskedCode: 'DEMO-••••-01' }} />)
   expect(html).toContain('Mode simulasi')
   expect(html).toContain('Informasi Kunjungan Pasien')
+  expect(html.match(/<li /g)).toHaveLength(3)
+  expect(html).not.toContain('>Check-in<')
   expect(html.match(/<dt /g)).toHaveLength(7)
   expect(html).toContain('Ayu Larasati Contoh')
   expect(html).toContain('DEMO-••••-01')

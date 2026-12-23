@@ -212,6 +212,21 @@ test.each([
   }
 })
 
+test('TC-26 hasil finalisasi sesi lama tidak membuka dokumen sesi baru', () => {
+  lookup('DEMO-VALID-01')
+  verify('fingerprint')
+  verify('face')
+  send('COMMIT_STARTED', { operationId: 'first', now: Date.now() })
+  service.finalize(state.session, event => send(event.type, event))
+  send('RESET_SESSION')
+  send('START_SESSION', { sessionId: 'B', method: 'manual' })
+  const fresh = state
+  vi.advanceTimersByTime(2000)
+  expect(state).toBe(fresh)
+  expect(service.checkStatus('DEMO-VALID-01', 'A', 'first')).toBe('COMMITTED')
+  expect(service.checkStatus('DEMO-VALID-01', 'B', 'first')).toBe('UNKNOWN')
+})
+
 test('sidik jari kedaluwarsa saat finalisasi tidak menghasilkan kedatangan', () => {
   lookup('DEMO-VALID-01')
   verify('fingerprint')
@@ -223,6 +238,32 @@ test('sidik jari kedaluwarsa saat finalisasi tidak menghasilkan kedatangan', () 
   expect(state.session.error).toBe('EXPIRED')
   lookup('DEMO-VALID-01')
   expect(state.session.screen).toBe('CONFIRMATION')
+})
+
+test('wajah cocok siap difinalisasi langsung dan hanya sekali', () => {
+  lookup('DEMO-VALID-01')
+  verify('fingerprint')
+  verify('face')
+  expect(state.session.screen).toBe('VERIFIED')
+  expect(state.session.face.verifiedAt).toBe(Date.now())
+  send('COMMIT_STARTED', { operationId: 'first', now: Date.now() })
+  send('COMMIT_STARTED', { operationId: 'duplicate', now: Date.now() })
+  expect(state.session.screen).toBe('FINALIZING')
+  expect(state.arrival.operationId).toBe('first')
+})
+
+test('kode demo bisa digunakan lagi tanpa menduplikasi booking lama', async () => {
+  const code = 'DEMO-VALID-01'
+  prepareDocument(code)
+  const first = state.session.booking.id
+  await printOnce('first')
+  send('RESET_SESSION')
+  lookup(code)
+  expect(state.session.screen).toBe('CONFIRMATION')
+  expect(state.session.booking.id).not.toBe(first)
+  expect(service.checkStatus(first, 'A', 'arrival')).toBe('COMMITTED')
+  lookup('DEMO-DONE-03')
+  expect(state.session.error).toBe('ALREADY_COMMITTED')
 })
 
 function prepareDocument(code) {

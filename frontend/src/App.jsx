@@ -1,8 +1,8 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { createInitialState, kioskReducer } from './domain/kioskReducer'
 import { bookingService } from './services/mockBookingService'
 import { timings } from './config/timings'
-import { ArrowRight, CalendarDays, Clock, Fingerprint, Hospital, ListOrdered, Stethoscope, Ticket, UserRound, X } from 'lucide-react'
+import { ArrowRight, LoaderCircle, CalendarDays, Clock, Fingerprint, Hospital, ListOrdered, Stethoscope, Ticket, UserRound, X } from 'lucide-react'
 import { Verification } from './screens/Verification'
 import { Documents } from './screens/Documents'
 import { KioskLayout } from '@/components/kiosk/KioskLayout'
@@ -18,6 +18,8 @@ export default function App({ Lab }) {
   const { id, screen, method, operationId, booking, idleSecondsLeft, error, cancelRequested } = state.session
   const [code, setCode] = useState('')
   const lastActivity = useRef(null)
+  const bookingInput = useRef(null)
+  const idleSelection = useRef(null)
   const [handledGuide, setHandledGuide] = useState(null)
 
   function send(type, method) {
@@ -25,7 +27,7 @@ export default function App({ Lab }) {
     lastActivity.current = Date.now()
     if (type === 'CHANGE_METHOD' || type === 'RETRY_SCAN') setCode('')
     if (type === 'REQUEST_CANCEL') setHandledGuide(id)
-    if (type === 'COMMIT_STARTED' || type === 'PRINT_STARTED') {
+    if (type === 'PRINT_STARTED') {
       dispatch({ type, sessionId, operationId: crypto.randomUUID(), now: Date.now() })
       return
     }
@@ -65,6 +67,12 @@ export default function App({ Lab }) {
     if (!operationId || cancelRequested || !['CONFIRMATION', 'FACE'].includes(screen)) return
     return bookingService.verify(state.session, dispatch)
   }, [state.session, operationId, cancelRequested, screen])
+
+  useEffect(() => {
+    if (screen === 'VERIFIED' && !cancelRequested && idleSecondsLeft === null) {
+      dispatch({ type: 'COMMIT_STARTED', sessionId: id, operationId: crypto.randomUUID(), now: Date.now() })
+    }
+  }, [id, screen, cancelRequested, idleSecondsLeft])
 
   const verifiedAt = state.session.fingerprint.verifiedAt
   const printId = state.document.operationId
@@ -125,6 +133,10 @@ export default function App({ Lab }) {
     window.addEventListener('keydown', activity)
     const timer = setInterval(() => {
       const elapsed = Date.now() - lastActivity.current
+      const input = bookingInput.current
+      if (elapsed >= timings.idleWarning && input && input === document.activeElement) {
+        idleSelection.current = [input.selectionStart, input.selectionEnd, input.selectionDirection]
+      }
       if (elapsed >= timings.idleReset) {
         setCode('')
         setHandledGuide(null)
@@ -137,6 +149,16 @@ export default function App({ Lab }) {
       window.removeEventListener('keydown', activity)
     }
   }, [id])
+
+  useLayoutEffect(() => {
+    if (idleSecondsLeft !== null) return
+    const input = bookingInput.current
+    if (input && idleSelection.current) {
+      input.focus()
+      input.setSelectionRange(...idleSelection.current)
+    }
+    idleSelection.current = null
+  }, [idleSecondsLeft, id])
 
   if (idleSecondsLeft !== null) {
     return (
@@ -153,21 +175,21 @@ export default function App({ Lab }) {
   if (['DOCUMENT', 'PRINTING', 'CHECKING_PRINT', 'PRINT_FAILED', 'SUCCESS'].includes(screen)) {
     return <Documents session={state.session} send={send} cancel={cancel} />
   }
-  if (finalizing) {
+  if (finalizing || screen === 'VERIFIED') {
     return (
-      <KioskLayout step={3}>
+      <KioskLayout step={2}>
         <section className="mx-auto grid w-full max-w-3xl justify-items-center gap-6 rounded-[20px] border-2 border-slate-200 bg-white p-10 text-center">
-          <ListOrdered size={72} className="text-primary" aria-hidden="true" />
+          <LoaderCircle size={72} className="motion-safe:animate-spin text-primary" aria-hidden="true" />
           <h1 role="status" className="text-4xl font-bold">
             {screen === 'CHECKING_ARRIVAL'
-              ? 'Memeriksa status kedatangan…' : 'Mencatat kedatangan…'}
+              ? 'Memeriksa status kedatangan…' : 'Memproses check-in…'}
           </h1>
-          <p className="text-xl">Mohon tunggu. Anda tidak perlu mengirim ulang.</p>
+          <p className="text-xl">Verifikasi berhasil. Mohon tunggu selama kami memeriksa status kedatangan.</p>
         </section>
       </KioskLayout>
     )
   }
-  if (screen === 'FACE' || screen === 'VERIFIED' ||
+  if (screen === 'FACE' ||
       (screen === 'CONFIRMATION' && (operationId || state.session.fingerprint.attempts))) {
     return <Verification session={state.session} send={send} cancel={cancel} />
   }
@@ -177,13 +199,13 @@ export default function App({ Lab }) {
   }
   if (screen === 'HELP') {
     const reason = printId && error === 'UNKNOWN' ? 'PRINT_UNKNOWN' : state.session.rejection ?? error
-    return <Assistance reason={reason} step={printId ? 4 : state.arrival.operationId ? 3 : booking ? 2 : 1}
+    return <Assistance reason={reason} step={printId ? 3 : booking ? 2 : 1}
       cancel={cancel} onHome={() => send('RESET_SESSION')} />
   }
   if (Lab && !method) return <Lab session={state.session} send={send} code={code} setCode={setCode} />
   if (screen === 'WELCOME') return <Welcome onStart={choice => send('START_SESSION', choice)} />
   if (screen === 'IDENTIFICATION' || (screen === 'LOOKUP_PENDING' && method === 'scan')) {
-    return <Identification session={state.session} code={code} setCode={setCode} send={send} cancel={cancel} />
+    return <Identification session={state.session} code={code} setCode={setCode} send={send} cancel={cancel} inputRef={bookingInput} />
   }
   if (screen === 'LOOKUP_PENDING') {
     return <KioskLayout step={1} footerActions={cancel}><p role="status" className="text-center text-2xl">Mencari kunjungan…</p></KioskLayout>
@@ -238,16 +260,16 @@ export function VisitScreen({ booking, guideId, markHandled, send, cancel }) {
 
   return (
     <KioskLayout step={dialog === 'frista' ? 2 : 1} footerActions={cancel}>
-      <section className="mx-auto grid w-full max-w-6xl gap-5">
+      <section className="mx-auto grid w-full max-w-6xl gap-5 [@media(max-height:800px)]:gap-3">
         <div>
           <h1 className="text-4xl font-bold">Informasi Kunjungan Pasien</h1>
           <p className="mt-2 text-xl text-muted-foreground">Periksa data kunjungan Anda sebelum melanjutkan verifikasi.</p>
         </div>
-        <dl className="grid gap-3 rounded-[20px] border border-slate-200 bg-white p-4 lg:grid-cols-4">
+        <dl className="grid gap-3 rounded-[20px] border border-slate-200 bg-white p-4 lg:grid-cols-4 [@media(max-height:800px)]:p-2">
           {visit.map(([Icon, label, value]) => (
-            <div key={label} className="rounded-xl bg-slate-100 p-4 first:bg-secondary lg:first:col-span-2">
+            <div key={label} className="rounded-xl bg-slate-100 p-4 [@media(max-height:800px)]:py-2 first:bg-secondary lg:first:col-span-2">
               <dt className="flex items-center gap-2 text-lg text-muted-foreground"><Icon size={22} aria-hidden="true" />{label}</dt>
-              <dd className="mt-1 text-2xl font-bold">{value}</dd>
+              <dd className="mt-1 text-2xl font-bold [@media(max-height:800px)]:text-xl">{value}</dd>
             </div>
           ))}
         </dl>

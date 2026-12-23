@@ -43,7 +43,7 @@ function BarcodeScan({ pending, error, send }) {
   )
 }
 
-export function Identification({ session, code, setCode, send, cancel }) {
+export function Identification({ session, code, setCode, send, cancel, inputRef }) {
   const scan = session.method === 'scan'
   const pending = session.screen === 'LOOKUP_PENDING'
   const endSession = () => send('RESET_SESSION')
@@ -57,7 +57,7 @@ export function Identification({ session, code, setCode, send, cancel }) {
       </>}>
       <div className="mx-auto w-full max-w-[1344px]">
         {scan ? <BarcodeScan pending={pending} error={session.error} send={send} /> :
-          <ManualCode code={code} setCode={setCode} error={session.error} send={send} />}
+          <ManualCode code={code} setCode={setCode} error={session.error} send={send} inputRef={inputRef} />}
       </div>
     </KioskLayout>
   )

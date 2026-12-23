@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Check, CircleHelp, Cross } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 
-const stages = ['Identifikasi', 'Verifikasi', 'Check-in', 'Dokumen']
+const stages = ['Identifikasi', 'Verifikasi', 'Dokumen']
 const date = new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeZone: 'Asia/Jakarta' })
 const time = new Intl.DateTimeFormat('id-ID', { timeStyle: 'short', timeZone: 'Asia/Jakarta' })
 
@@ -38,7 +38,7 @@ export function KioskLayout({ step, children, footerActions }) {
         <Clock />
       </header>
       {step && (
-        <ol aria-label="Tahap check-in" className="grid grid-cols-4 gap-3 border-b border-slate-200 bg-white px-[4vw] py-3">
+        <ol aria-label="Tahap check-in" className="grid grid-cols-3 gap-3 border-b border-slate-200 bg-white px-[4vw] py-3">
           {stages.map((label, i) => {
             const active = step === i + 1
             const complete = step > i + 1
@@ -58,7 +58,6 @@ export function KioskLayout({ step, children, footerActions }) {
         {footerActions}
         <CircleHelp className={footerActions ? 'ml-auto text-primary' : 'text-primary'} aria-hidden="true" />
         Butuh bantuan? Silakan minta bantuan petugas di sebelah anjungan.
-        {!step && <span className="ml-auto text-muted-foreground">RSUD Eka Candrarini • Surabaya</span>}
       </footer>
     </div>
   )

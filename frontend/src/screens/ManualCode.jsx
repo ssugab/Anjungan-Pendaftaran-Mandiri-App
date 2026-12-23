@@ -2,7 +2,7 @@ import { Delete, Eraser, Search } from 'lucide-react'
 import { KioskButton } from '../components/kiosk/KioskButton'
 import { bookingLimit, keyboardRows, normalizeBooking, validDemoCode } from '../config/booking'
 
-export function ManualCode({ code, setCode, error, send }) {
+export function ManualCode({ code, setCode, error, send, inputRef }) {
   function edit(update) {
     setCode(previous => normalizeBooking(update(previous)))
     if (error) send('CODE_EDITED')
@@ -22,7 +22,7 @@ export function ManualCode({ code, setCode, error, send }) {
         </div>
         <form onSubmit={submit} className="grid min-w-0 gap-1">
           <div className="flex gap-4">
-            <input aria-label="Kode booking" aria-describedby="code-info" aria-invalid={!!error}
+            <input ref={inputRef} aria-label="Kode booking" aria-describedby="code-info" aria-invalid={!!error}
               autoComplete="off" spellCheck={false} placeholder="Ketik kode booking"
               value={code} maxLength={bookingLimit} onChange={e => {
                 const value = e.target.value
@@ -35,7 +35,7 @@ export function ManualCode({ code, setCode, error, send }) {
                 const available = bookingLimit - code.length + selectionEnd - selectionStart
                 edit(() => code.slice(0, selectionStart) + pasted.slice(0, available) + code.slice(selectionEnd))
               }}
-              className="min-h-16 min-w-0 flex-1 rounded-2xl border-2 border-slate-400 bg-white px-5 text-2xl font-semibold focus:outline-4 focus:outline-primary" />
+              className="min-h-16 min-w-0 flex-1 rounded-2xl border-2 border-slate-500 bg-white px-5 text-2xl font-semibold placeholder:text-slate-600 focus:outline-4 focus:outline-primary" />
             <KioskButton type="submit" disabled={!code} className="disabled:cursor-default disabled:opacity-50"><Search aria-hidden="true" />Cari Kunjungan</KioskButton>
           </div>
           <div id="code-info" className="flex justify-between gap-3 text-lg text-muted-foreground">
