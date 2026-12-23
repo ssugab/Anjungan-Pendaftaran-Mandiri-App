@@ -54,7 +54,7 @@ Keputusan berlaku untuk prototipe lokal dengan data sintetis. Pada 21 Desember 2
 |---|---|
 | D-21 | Landscape 1920×1080, adaptif hingga 1366×768. Ukuran perangkat aktual menunggu tim IT. |
 | D-22 | Pertahankan tampilan Stitch dan selaraskan komponen dengan shadcn/ui. Jangan menyalin kode hasil generasi secara otomatis. |
-| D-23 | Stepper horizontal Identifikasi → Verifikasi → Check-in → Dokumen. Sembunyikan di Welcome. Biometrik memakai sublangkah 1/2 dan 2/2. |
+| D-23 | Stepper horizontal Identifikasi → Verifikasi → Dokumen. Revisi T14 menjalankan check-in otomatis dalam Verifikasi segera setelah wajah cocok. Sembunyikan di Welcome. Biometrik memakai sublangkah 1/2 dan 2/2. |
 | D-24 | Kembali sebelum biometrik, konfirmasi pembatalan selama biometrik, kunci navigasi saat finalisasi tanpa menghilangkan panduan bantuan dan pemulihan. |
 | D-25 | Keyboard virtual QWERTY dengan kapital otomatis, angka, tanda hubung, Backspace dan Bersihkan Semua. T10 membatasi input manual demo hingga 20 karakter termasuk tanda hubung, juga untuk keyboard fisik dan tempel. Format mengikuti fixture. |
 | D-26 | Scan otomatis setelah 2 detik sesuai skenario. Kedua jalur identifikasi memakai lookup yang sama. |

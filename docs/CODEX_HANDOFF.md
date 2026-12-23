@@ -1,25 +1,33 @@
-# Mulai chat Codex berikutnya — APM RSUD Eka Candrarini
+# APM RSUD Eka Candrarini · Handoff 22 Desember 2026
 
-**22 Desember 2026 · T13 · Dokumen dan pencetakan simulasi**
+## Mulai di worktree yang benar
 
-- APM-08 mencetak otomatis setelah COMMITTED. Tiga detik simulasi, satu cetak ulang jika gagal pasti, periksa UNKNOWN lebih dahulu. APM-09 menyediakan Selesai dan reset 15 detik. APM-10 membedakan masalah dokumen dari masalah kedatangan. DEMO-REJECT-23 menggunakan alasan sintetis jadwal dibatalkan, bukan hasil dari layanan nyata.
-- Lint, 60 tes dan build lulus. Chrome 1366×768 menguji DEMO-PRINT-06 hingga cetak ulang, Selesai dan lookup ulang. Chrome 1920×1080 menguji penolakan, DEMO-VALID-01, reset otomatis dan lookup ulang. Lanjutkan T14 dengan matriks lengkap.
+- [Progres dan perintah PowerShell](../PROJECT_STATUS.md) · [Panduan Git](GIT_WORKTREE.md). APM-Fairuz lokal memakai feature/apm-fairuz dari c9192ed.
 
-- Setelah VERIFIED, tekan Catat Kedatangan. APM-07 mengunci navigasi selama finalisasi 2 detik. Jika respons hilang, periksa operasi yang sama selama 1 detik simulasi. D-18 tetap terbuka. DEMO-TIMEOUT-07 tercatat, DEMO-PENDING-22 tetap tidak pasti dan DEMO-REJECT-23 ditolak. Status transaksi bertahan hanya selama aplikasi berjalan.
-- T12. Chrome headless memeriksa klik ganda, rekonsiliasi dan lookup ulang setelah reset untuk TIMEOUT di 1366×768 dan PENDING di 1920×1080.
+- Pemilik dan Codex memakai **APM-Codex** di `feature/apm-qa`. Fairuz memakai `feature/apm-fairuz`. Periksa git status -sb, git diff dan git worktree list sebelum bekerja. Baca [progres B02](../PROJECT_STATUS.md).
+- Folder Anjungan PM untuk pemilik, APM-Antigravity untuk UI. Jangan mencampur staging atau mengubah worktree lain. Jangan commit, push atau membuat PR tanpa izin.
+- Baca [AGENTS.md](../AGENTS.md), [tugas](../TASKS.md), [keputusan](../DECISIONS.md), [PRD](../PRD.md), [desain](../DESIGN.md), [handoff desain](../DESIGN_HANDOFF.md), [matriks](../TEST_MATRIX.md) dan [laporan QA](T14/README.md). Revisi eksplisit pemilik untuk demo mengungguli referensi lama, termasuk empat tahap di AGENTS.md.
+- Di frontend, gunakan npm dan package-lock.json. Periksa http://127.0.0.1:5174/ sebelum menjalankan `npm run dev -- --host 127.0.0.1 --port 5174 --strictPort`. Panel pengembang tersedia di /#dev saat halaman dimuat. Uji dengan npm run lint, npm test, npm run build dan git diff --check.
 
-- APM-04 Data Tidak Sesuai menyediakan input ulang di sesi baru, periksa kembali, atau akhiri sesi. Tombol Batalkan merah ada di footer selama sesi aktif. Chrome 1366×768 dan 1920×1080 memeriksa pindai, input ulang, konfirmasi pembatalan dan DEMO-FACE-05 hingga sukses setelah mengulang wajah saja. VERIFIED belum mencatat kedatangan. Berikutnya T12.
+## Cara mendampingi pemilik
 
-- APM-10 menampilkan alasan lookup terhenti dan arahan ke petugas. Format sementara mengikuti fixture DEMO-huruf-dua angka. Batas 20 karakter. Panel #dev dapat memindai fixture terpilih. Chrome 1366×768 dan 1920×1080 memeriksa input kosong, format keliru, DONE manual dan kembali ke Welcome. CANCEL diuji lewat pindai simulasi. Lint, 45 tes dan build lulus. TC-30 tetap memerlukan walkthrough bersama petugas dan pengguna. T11 sudah menghubungkan verifikasi simulasi dengan UI.
+Pemilik developer pemula, bekerja bersama teman IT, Codex dan Antigravity. Gunakan bahasa Indonesia dan TL;DR. Ikuti [LEARNING.md](../LEARNING.md). Ia memahami dasar guard, isolasi sesi, async/await, batas waktu dan duplikasi. Kaitkan konsep dengan satu contoh pasien sintetis, alasan bisnis, dampak, kondisi gagal, cara menguji dan satu pertanyaan prediksi. Bedakan hasil pengujian dari prediksi. Gunakan skill apm-frontend, apm-mentor dan apm-qa sesuai lingkup.
 
-Baca [AGENTS.md](../AGENTS.md), [TASKS.md](../TASKS.md), [DECISIONS.md](../DECISIONS.md), [PRD](../PRD.md) dan [handoff layar](../DESIGN_HANDOFF.md). Gunakan bahasa Indonesia ringkas. Dampingi developer pemula memakai contoh, prediksi hasil, debugging dan uji regresi sesuai [LEARNING.md](../LEARNING.md). Enam skill lokal tersedia di .agents/skills.
+## Kondisi aplikasi
 
-- T04 disetujui pemilik untuk demo. T07 menyiapkan React JSX, Vite, Tailwind, shadcn/ui, Inter lokal, Oxlint dan Vitest. Jalankan npm run dev dari frontend jika server belum aktif. Cek port 5173 terlebih dahulu.
-- [Referensi APM-01](APM01Welcome.stitch.html) diambil lewat CLI Stitch dari screens/apm-01-welcome/APM01Welcome.html. Referensi saja, tanpa memuat CDN di aplikasi. App.jsx membuka Welcome. Pindai simulasi dua detik memakai DEMO-VALID-01. Keyboard manual dan pindai masuk ke lookup satu detik yang sama. Panel #dev memilih fixture. Popup memulai simulasi hanya setelah pasien menekan tombol.
-- Evaluasi T09. Tes reducer dan adapter mencakup isolasi, waktu diam, kedaluwarsa, pencatatan, cetak ulang dan rekonsiliasi. Bukti parsial TC-23–29 dan TC-34. Belum ada audit memori, jaringan dan riwayat menyeluruh atau alur UI APM-05–09. Varian respons commit yang tetap tidak pasti atau ditolak saat rekonsiliasi masih terbuka.
-- T10. APM-02 dan APM-03 mengacu pada [pemindai](APM02BarcodeScan.stitch.html) dan [kode manual](APM03ManualCode.stitch.html). Keyboard dan batas demo 20 karakter ada di frontend/src/config/booking.js. Chrome headless memeriksa kedua layar tanpa overflow di 1920×1080 dan 1366×768, batas input, Backspace, tempel, kode kosong, pindai, kode valid dan pembatalan. Panel #dev menyediakan skenario barcode tidak terbaca dan pindai ulang. Lanjutkan bantuan APM-10 dan sisa uji TC-01–08 serta TC-30.
-- D-06 direvisi pada T09. Setelah lookup layak, tampilkan nama lengkap sintetis, kode tersamar, tanggal, poli, dokter, jam layanan dan nomor antrean tanpa NIK. Panduan FRISTA terbuka sekali setelah 15 detik di APM-04 atau lewat tombol Lanjut Verifikasi FRISTA minimal 80 px. Data Tidak Sesuai membatalkan timer. Verifikasi tetap menunggu tindakan pasien. Pertahankan sidik jari lalu wajah sampai SOP dikonfirmasi.
-- T09 sudah memiliki reducer finalisasi dan dokumen serta simulasi cetak tiga detik. DEMO-PRINT-06 dan 17 menguji cetak ulang, DEMO-ISSUE-18 gagal terbit, DEMO-PRINT-19 sampai 21 memeriksa hasil belum pasti. Logika diuji terpisah dari UI. T10 menghubungkan dua metode identifikasi ke lookup yang sama. T12–13 perlu menghubungkan efek finalisasi dan cetak ke layar, membatalkan timer dengan AbortController saat reset dan mengirim SUCCESS_TICK setelah cetak berhasil. Hindari bypass di UI pasien.
-- Aturan demo: tiga percobaan per tahap, peringatan idle 75 detik, reset 90 detik, sidik jari kedaluwarsa 120 detik sejak sukses. Periksa kembali sebelum commit. Rekonsiliasi hasil tidak pasti, maksimal satu kedatangan per booking, satu cetak ulang setelah gagal pasti dalam sesi aktif. D-18 terbuka.
-- T08 lulus lint, satu tes render dan build. Chrome lokal di 1366×768 serta 1920×1080 memeriksa tujuh bidang, ukuran tombol, overflow, popup, Escape, fokus kembali dan pembatalan. [36 kasus](../TEST_MATRIX.md) belum dijalankan lengkap. Bukti T02/T03 merupakan desain Stitch terdahulu.
-- [Diskusi mentor](PERTANYAAN_MENTOR_DAN_SENIOR_IT.md) tetap terbuka untuk privasi tujuh data, ketersediaan antrean sebelum check-in, SOP FRISTA, HINTS, rujukan dan perangkat. Jangan hubungkan layanan nyata, backend, database, kamera, sensor atau printer. Jangan gunakan data pasien asli.
+- T04 disetujui untuk demo. T07–T13 frontend React JSX, Vite, Tailwind, shadcn/ui, Lucide, Inter lokal, Vitest dan Oxlint. App.jsx mengatur efek, domain/kioskReducer.js mengatur transisi murni, services/mockBookingService.js menyimpan transaksi selama runtime, mocks/bookings.js menentukan skenario. Input manual ada di config/booking.js, durasi di config/timings.js.
+- APM-01 tanpa indikator. Layar berikutnya memakai **Identifikasi → Verifikasi → Dokumen** sesuai D-23 terbaru. Scan otomatis 2 detik, manual QWERTY kapital maksimal 20 karakter dengan Backspace dan Bersihkan Semua, lookup bersama 1 detik. DEMO-VALID-01 dapat dipakai ulang sebagai booking sintetis baru. DEMO-DONE-03 menguji duplikat. Footer Batalkan merah di layar sesi yang boleh dibatalkan.
+- APM-04 menampilkan nama lengkap sintetis, kode tersamar, tanggal, poli, dokter, jam layanan dan antrean tanpa NIK. Data Tidak Sesuai menawarkan input ulang di sesi baru, periksa lagi atau akhiri sesi. Panduan FRISTA terbuka lewat tombol atau sekali setelah 15 detik. Mulai simulasi tetap manual.
+- APM-05–06 masing-masing 3 detik, sidik jari lalu wajah. Tiga percobaan per tahap, gangguan alat terpisah. Ulang wajah saja selama sidik jari valid kurang dari 120 detik. Peringatan diam 75 detik, reset 90 detik. Tolak respons usang via sessionId dan operationId.
+- APM-07 otomatis setelah wajah cocok. Tidak ada jeda 5 detik, tombol konfirmasi atau tab Check-in terpisah. Loading 2 detik di Verifikasi, navigasi terkunci, cek ulang kelayakan dan biometrik. Jika hasil tidak pasti, periksa operasi yang sama selama 1 detik. D-18 terbuka. TIMEOUT-07 pulih, PENDING-22 belum pasti, REJECT-23 jadwal dibatalkan dalam simulasi.
+- APM-08–09 cetak simulasi 3 detik setelah COMMITTED. Satu lembar memuat antrean, poli, tanggal dan jam layanan. Satu cetak ulang setelah gagal pasti dalam sesi aktif. PRINT-06 pulih, PRINT-17 gagal dua kali, ISSUE-18 gagal terbit, PRINT-19–21 menguji hasil tidak pasti. Selesai atau reset 15 detik. APM-10 mengarahkan ke petugas di sebelah kiosk.
+- Hanya simulasi lokal dan data sintetis. Tidak ada integrasi nyata dengan SIMRS, BPJS, FRISTA, kamera, printer atau sensor. Persetujuan privasi, SOP dan perangkat tetap perlu dibahas dengan tim RS.
+
+## Pekerjaan selanjutnya
+
+Lihat [hasil awal T14](T14/README.md) dan [regresi T15](T15/README.md). T15.1–T15.4 sudah dijalankan pada simulasi. Welcome tanpa label tambahan. APM-03 memulihkan fokus dan seleksi setelah idle. Batas input 4,55:1 dan placeholder 7,58:1.
+
+1. TC-32. Uji sentuh fisik, pembaca layar dan kontrol lain yang belum diukur.
+2. TC-36. Empat seri pembanding selesai di T14. Selidiki objek yang bertahan setelah GC. Uji 8 jam masih usulan.
+3. TC-30. Jalankan panduan bersama petugas dan pengguna termasuk lansia. Catat observasi anonim.
+4. T15.5. Catat hasil review mentor dan risiko terbuka. Jangan commit, push, merge atau membuat PR tanpa izin pemilik.

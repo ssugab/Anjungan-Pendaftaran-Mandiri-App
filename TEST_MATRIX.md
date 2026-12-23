@@ -49,7 +49,8 @@ Kasus kode asing, booking batal, layanan terputus, perubahan kelayakan dan gagal
 | TC-04 | Ketik huruf kecil, angka dan tanda hubung. Hapus satu, bersihkan semua, lalu masukkan kode valid. | Kapital otomatis, urutan karakter benar, hapus sesuai aksi, Cari Kunjungan nonaktif saat kosong. |
 | TC-05 | Coba kosong, format di luar fixture, lalu kode berformat sah yang tidak ditemukan. | Dua input pertama ditolak lokal. Kode asing mendapat pesan generik. Tidak ada rincian pasien atau verifikasi. |
 | TC-06 | Jalankan varian batal, LATE dan kelayakan tidak pasti melalui kedua jalur. | Hentikan alur sebelum rincian atau biometrik. Beri arahan petugas. Nol commit. |
-| TC-07 | DONE atau pindai kembali booking TC-01 setelah reset dalam runtime yang sama. | Beri tahu sudah tercatat dan arahkan ke petugas. Tetap satu kedatangan. Tanpa verifikasi baru, detail pasien atau cetak ulang. |
+| TC-07 | Gunakan DONE atau ulangi booking non-VALID yang sudah tercatat dalam runtime yang sama. | Beri tahu sudah tercatat dan arahkan ke petugas. Tetap satu kedatangan. Tanpa verifikasi baru, detail pasien atau cetak ulang. |
+| TC-07a | Selesaikan DEMO-VALID-01 manual lalu pindai lagi tanpa memuat ulang. | Dua booking sintetis berbeda. Wajah cocok langsung memulai finalisasi di tahap Verifikasi tanpa tombol tambahan. |
 | TC-08 | VALID, periksa APM-04 pada detik 14 dan 15. Tutup panduan dan tunggu 15 detik lagi. Pada sesi terpisah tekan Lanjut Verifikasi FRISTA atau Data Tidak Sesuai sebelum detik 15. Uji lanjut dan akhiri sesi. | Tampil tujuh data D-06 tanpa NIK. Panduan terbuka otomatis sekali pada detik 15 tanpa memulai biometrik. Tombol tetap tersedia. Kedua tombol membatalkan timer. Pembatalan membersihkan sesi tanpa membatalkan jadwal. |
 
 ## Biometrik dan pengamanan transisi
@@ -68,7 +69,7 @@ Kasus kode asing, booking batal, layanan terputus, perubahan kelayakan dan gagal
 | ID | Kondisi awal dan tindakan | Hasil yang harus terlihat atau terukur |
 |---|---|---|
 | TC-15 | Ubah kelayakan menjadi ditolak atau tidak pasti setelah konfirmasi dan sebelum finalisasi. | Periksa ulang status. Jangan mencatat kedatangan atau menerbitkan dokumen. |
-| TC-16 | VALID, ketuk finalisasi berulang dan coba navigasi kembali saat diproses. | Satu pengiriman, satu catatan. Navigasi dan pembatalan terkunci. Bantuan langsung tetap terlihat. |
+| TC-16 | VALID, ketuk mulai verifikasi wajah berulang dan coba navigasi kembali saat diproses. | Satu pengiriman, satu catatan. Navigasi dan pembatalan terkunci. Bantuan langsung tetap terlihat. |
 | TC-17 | TIMEOUT, catatan berhasil dibuat tetapi respons hilang. Kembalikan hasil tercatat saat pemeriksaan status. | Tampilkan pemeriksaan status. Gunakan referensi operasi yang sama, lanjutkan dokumen satu kali tanpa commit kedua. |
 | TC-18 | TIMEOUT, pemeriksaan tetap tidak pasti atau layanan offline. Uji juga hasil ditolak secara eksplisit. | Tidak ada sukses palsu, cetak atau kirim ulang otomatis. Bedakan hasil belum pasti dari penolakan. Arahkan ke petugas jika tidak dapat dipulihkan. |
 | TC-19 | Coba membuka layar dokumen atau selesai sebelum commit melalui navigasi langsung dan riwayat. | Halaman tujuan atau parameter URL tidak dapat menghasilkan kedatangan, antrean atau status tercetak. |
@@ -93,12 +94,48 @@ Kasus kode asing, booking batal, layanan terputus, perubahan kelayakan dan gagal
 | ID | Pemeriksaan | Hasil dan bukti |
 |---|---|---|
 | TC-30 | Walkthrough dengan petugas dan perwakilan pengguna termasuk lansia. Cari bantuan sejak Welcome, saat gagal dan setelah retry habis. | Instruksi sederhana, petugas di sebelah anjungan mudah ditemukan, tanpa klaim panggilan elektronik atau kewajiban SOP yang belum disetujui. Catat titik kebingungan. |
-| TC-31 | Tinjau tiap layar APM-01–10 di 1920×1080 dan 1366×768. Sertakan keyboard, nama poli panjang, gagal cetak dan kedua dialog. | Lampirkan 20 tampilan dasar serta variasi terkait. Teks, footer dan aksi terbaca tanpa tumpang tindih. Periksa empat tahap kecuali Welcome, tahap bantuan kontekstual dan label simulasi. |
+| TC-31 | Tinjau tiap layar APM-01–10 di 1920×1080 dan 1366×768. Sertakan keyboard, nama poli panjang, gagal cetak dan kedua dialog. | Lampirkan 20 tampilan dasar serta variasi terkait. Teks, footer dan aksi terbaca tanpa tumpang tindih. Periksa tiga tahap kecuali Welcome, tahap bantuan kontekstual dan label simulasi. |
 | TC-32 | Ukur kontrol, navigasikan dengan sentuh dan keyboard, buka dan tutup dialog. Ukur kontras teks, kontrol dan fokus. | Bidang sentuh minimal 56 × 56 px, fokus terlihat dan kembali ke pemicu bila sesuai, tanpa hover wajib. Status memakai teks dan ikon. Catat rasio aktual dan acuan penilaian sebelum menyatakan lulus. |
 | TC-33 | Periksa font dan aset tanpa jaringan, tekanan tombol, loading, transisi normal dan preferensi pengurangan gerak. | Inter lokal, umpan balik segera, fade 150–200 ms saat normal, gerak dikurangi saat diminta. Tidak ada input ganda. |
 | TC-34 | Tinjau pemisahan UI, reducer, fixture dan adapter. Jalankan transisi yang sama dua kali dengan input identik. | Hasil transisi identik. Timer dan operasi async di luar reducer. Catat hasil lint, tes dan build yang tersedia secara terpisah. |
 | TC-35 | Ukur durasi simulasi dan waktu dari mulai hingga kedatangan tercatat. Catat jumlah sesi dimulai, mandiri, dibantu, gagal cetak dan pulih. | Konfigurasi dalam detik sesuai D-26–27 untuk scan 2, lookup 1, sidik jari 3, wajah 3, finalisasi 2 dan cetak 3. Laporkan selisih aktual dan baseline. Belum ada SLA produksi. |
 | TC-36 | Usulan panduan SDLC, ulangi 100 sesi campuran dan lakukan uji ketahanan 8 jam. Bandingkan memori, CPU, listener, timer dan respons setelah reset berkala. | Tidak ada data lintas sesi, duplikasi atau timer dan listener sesi lama yang tertinggal. Lampirkan tren dan selidiki kenaikan berkelanjutan. Durasi ini masih usulan. |
+
+## Panduan T14
+
+Gunakan [hasil aktual T14](docs/T14/README.md) sebagai pembanding. Catatan T02–T03 di bawah adalah riwayat pemeriksaan desain.
+
+### TC-30 · Observasi bersama peserta
+
+Usulan awal enam peserta, masing-masing dua petugas, dua pengguna dewasa dan dua lansia. Jalankan satu per satu dengan persetujuan peserta. Sediakan tempat duduk, waktu istirahat dan petugas di sebelah anjungan. Jelaskan bahwa yang diuji adalah aplikasinya. Peserta boleh berhenti kapan saja. Jangan meminta identitas, kode asli atau biometrik. Gunakan simulasi lokal.
+
+Mulai dari Welcome dengan store baru per skenario. Moderator menyiapkan fixture di panel pengembangan tanpa memperlihatkan panel kepada peserta. Bacakan tugas tanpa menunjukkan tombol. Catat kapan peserta meminta bantuan dan kapan moderator memberi petunjuk.
+
+| Tugas yang dibacakan | Persiapan dan hal yang diamati |
+|---|---|
+| “Kalau perlu bantuan dari layar ini, apa yang Anda lakukan?” | Welcome. Amati apakah peserta menemukan petugas di samping dan apakah mereka mengira aplikasi memanggil petugas. |
+| “Gunakan kode latihan ini dan periksa jadwal Anda.” | Berikan DEMO-VALID-01. Amati keterbacaan kolom, salah sentuh, koreksi dan pemeriksaan jadwal. |
+| “Setelah jeda, lanjutkan mengetik kode tadi.” | Dengan persetujuan peserta, jeda setelah DEMO sampai peringatan 75 detik. Catat fokus, perubahan isi dan reset 90 detik bila terjadi. |
+| “Selesaikan proses sampai Anda tahu apa yang perlu diambil.” | Pindai VALID. Amati urutan sidik jari, wajah, pemahaman cetak dan tindakan setelah sukses. |
+| “Dokumen belum keluar. Apa langkah Anda berikutnya?” | DEMO-PRINT-17. Tanyakan saat gagal pertama dan setelah cetak ulang gagal. Amati apakah peserta mencari petugas tanpa mengulang kedatangan. |
+
+Tanyakan bagian yang membingungkan. Minta petugas menilai kejelasan arahan bantuan dan redaksi kebersihan tangan. Pisahkan masukan dari persetujuan SOP. Akhiri sesi dan pastikan Welcome bersih sebelum berganti peserta.
+
+| ID anonim / kelompok | Tugas / ukuran layar | Durasi | Mandiri / dibantu / berhenti | Salah sentuh / bantuan | Kebingungan dan tindak lanjut |
+|---|---|---|---|---|---|
+| — | — | — | — | — | — |
+
+### TC-32 · Regresi setelah peringatan waktu
+
+Ulangi [dua percobaan APM-03](docs/T14/README.md#fokus-apm-03) di kedua resolusi. Catat elemen aktif, fokus terlihat, nilai dan rentang seleksi sebelum jeda serta segera setelah melanjutkan. Pastikan pengguna dapat mengetik langsung dari posisi semula. Ulangi dengan kursor di tengah kode. Periksa juga detik 74, peringatan pada 75 dan reset tanpa respons pada 90 dalam sesi terpisah. Pastikan sesi berikutnya kosong. Catat hasil keyboard, pembaca layar dan sentuh fisik secara terpisah.
+
+### TC-36 · Pengukuran berulang
+
+Ulangi [empat seri pembanding](docs/T14/README.md#profil-tc-36) dengan versi, ukuran, jam dan instrumentasi setara. Pertahankan store selama satu seri. Ambil baseline lalu sampel di Welcome setiap 25 sesi setelah GC. Catat heap, node, listener, timer aktif beserta waktu pemasangan penghitung, waktu respons, selisih ThreadTime, permintaan commit dan jumlah booking unik tercatat. Jika heap terus naik, bandingkan objek yang bertahan setelah GC. Pisahkan uji delapan jam dengan jam nyata dari seri dipercepat.
+
+### T15 · Review mentor
+
+Pertahankan bukti gagal awal dan tambahkan hasil regresi per resolusi. Demonstrasikan VALID dari kedua jalur, DEMO-PENDING-22 tanpa pengiriman ulang saat hasil belum pasti, DEMO-PRINT-06 dan DEMO-PRINT-17 tanpa kedatangan kedua. Tinjau AC-01–08, hasil observasi dan risiko terbuka bersama mentor. Catat keputusan review sebelum mengusulkan PR kepada pemilik.
 
 ## Pemeriksaan desain T02–T03
 

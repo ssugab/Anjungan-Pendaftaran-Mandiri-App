@@ -125,7 +125,7 @@ Pesan UI menggunakan Bahasa Indonesia yang sederhana, tidak menyebut API/HTTP at
 - Revisi APM-01–10 di Stitch, tinjau semua kondisi termasuk gagal dan pemulihan, lalu finalisasi handoff sebelum meminta persetujuan pemilik. PRD mengatur perilaku. Catat konflik visual sebelum mengimplementasikan bagian terkait.
 - Gunakan landscape 1920×1080 yang adaptif hingga 1366×768. Pertahankan tema Stitch teal #0F766E, putih dan abu terang dengan Inter lokal. Uji kontras, fokus dan teks terpotong pada kedua ukuran.
 - Tampilkan label Mode simulasi, header dengan logo setelah aset disetujui, nama RSUD, tanggal dan jam sistem, konten terpusat serta footer bantuan langsung. Gunakan bahasa Indonesia sederhana.
-- Sembunyikan stepper di Welcome. Tahapan horizontal berikutnya adalah Identifikasi → Verifikasi → Check-in → Dokumen. Tampilkan sublangkah biometrik 1/2 dan 2/2.
+- Sembunyikan stepper di Welcome. Tahapan horizontal berikutnya adalah Identifikasi → Verifikasi → Dokumen. Setelah wajah cocok, jalankan finalisasi otomatis di tahap Verifikasi. Tampilkan sublangkah biometrik 1/2 dan 2/2.
 - Gunakan fade CSS 150–200 ms dengan pengurangan gerak sesuai preferensi pengguna. Beri umpan balik warna, efek tekan ringan dan indikator proses. Cegah pengiriman ganda.
 
 ## 8. Acceptance criteria dan test matrix

@@ -54,7 +54,7 @@ Judul utama memakai jarak huruf −0,5 px dan judul layar −0,25 px. Teks lain 
 | Kartu | Putih, radius 20 px dan pemisah halus. Gunakan bayangan ringan bila perlu memisahkan lapisan. Hindari susunan kartu bertingkat. |
 | Input booking | Latar putih, label permanen, nilai mudah dibaca, kesalahan dekat input. Pertahankan kode saat memperbaiki kesalahan. |
 | Keyboard | QWERTY kapital otomatis, angka, tanda hubung, Hapus dan Bersihkan Semua. Pisahkan dua aksi hapus untuk mencegah salah sentuh. |
-| Indikator tahap | Empat tahap horizontal. Bedakan selesai, aktif dan mendatang dengan nomor, ikon, teks serta warna. Tidak dapat dipakai melompati tahap. |
+| Indikator tahap | Tiga tahap horizontal. Bedakan selesai, aktif dan mendatang dengan nomor, ikon, teks serta warna. Tidak dapat dipakai melompati tahap. |
 | Status | Tampilkan satu keadaan utama pada satu waktu. Pasangkan indikator aktivitas dengan teks proses. Jangan menampilkan persentase tanpa sumber kemajuan. |
 | Dialog | Judul menyebut konsekuensi, fokus awal pada tindakan melanjutkan yang aman. Pertahankan fokus di dialog dan kembalikan ke pemicu jika dialog ditutup tanpa pindah layar. |
 | Bantuan | Teks tetap terlihat, tanpa tombol panggilan. “Butuh bantuan? Silakan minta bantuan petugas di sebelah anjungan.” |
@@ -64,7 +64,7 @@ Radius tambahan Stitch adalah 8 px untuk elemen kecil, 12 px untuk bentuk standa
 ## 5. Tata letak kiosk
 
 1. **Header** memuat nama RSUD Eka Candrarini, label simulasi, tanggal dan jam sistem. Gunakan logo setelah aset disetujui.
-2. **Tahap** menampilkan Identifikasi → Verifikasi → Check-in → Dokumen. Sembunyikan di APM-01. Pada APM-05 dan APM-06 tampilkan juga 1 dari 2 dan 2 dari 2. Pada bantuan pertahankan tahap asal bila diketahui.
+2. **Tahap** menampilkan Identifikasi → Verifikasi → Dokumen. Sembunyikan di APM-01. Pada APM-05 dan APM-06 tampilkan juga 1 dari 2 dan 2 dari 2. Pada bantuan pertahankan tahap asal bila diketahui.
 3. **Konten** berada di tengah. Letakkan instruksi dekat ilustrasi dan aksi di area yang mudah dijangkau. Ringkasan APM-04 hanya berisi tujuh data sesuai D-06.
 4. **Footer** memuat bantuan langsung. Jangan menutupi keyboard, pesan kesalahan atau tombol ketika ruang berkurang.
 
