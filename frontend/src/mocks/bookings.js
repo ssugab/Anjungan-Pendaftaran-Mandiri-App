@@ -1,4 +1,7 @@
 export const fixtures = [
+  { code: 'DEMO-TOMORROW-24', dayOffset: 1 },
+  { code: 'DEMO-YESTERDAY-25', dayOffset: -1 },
+  { code: 'DEMO-REFERRAL-26', referral: 'INACTIVE' },
   { code: 'DEMO-VALID-01', repeatable: true },
   { code: 'DEMO-LATE-02', status: 'INELIGIBLE' },
   { code: 'DEMO-DONE-03', status: 'ALREADY_COMMITTED' },

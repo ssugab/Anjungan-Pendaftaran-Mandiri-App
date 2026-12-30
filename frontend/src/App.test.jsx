@@ -56,8 +56,8 @@ test('kode booking dibatasi 20 karakter setelah normalisasi', () => {
 
 test('Welcome menampilkan dua jalur tanpa tahap atau data kunjungan', () => {
   const html = renderToStaticMarkup(<App />)
-  expect(html).toContain('Pilih Pindai Barcode')
-  expect(html).toContain('Ketik Kode Booking')
+  expect(html).toContain('Pilih Pasien BPJS')
+  expect(html).toContain('Pilih Pasien Umum')
   expect(html).not.toContain('Untuk pasien yang sudah memiliki jadwal kunjungan')
   expect(html).not.toContain('Tahap check-in')
   expect(html).not.toContain(visit.name)
@@ -65,7 +65,9 @@ test('Welcome menampilkan dua jalur tanpa tahap atau data kunjungan', () => {
 
 test('konfirmasi menampilkan tujuh data hasil lookup', () => {
   const html = renderToStaticMarkup(<VisitScreen booking={{ ...visit, maskedCode: 'DEMO-••••-01' }} />)
-  expect(html).toContain('Mode simulasi')
+  expect(html).not.toContain('Mode simulasi')
+  expect(html).not.toContain('Data Tidak Sesuai')
+  expect(html).toContain('Cek Rujukan')
   expect(html).toContain('Informasi Kunjungan Pasien')
   expect(html.match(/<li /g)).toHaveLength(3)
   expect(html).not.toContain('>Check-in<')

@@ -1,5 +1,7 @@
 # Product Requirements Document — APM RSUD Eka Candrarini
 
+**28 Desember 2026** · [Revisi mentor dan alur demo terbaru](docs/REVISI_MENTOR.md) menggantikan bagian lama tentang Welcome, NIK, tanggal, rujukan dan tombol konfirmasi. Bagian lain tetap menjadi rujukan.
+
 **Versi:** 0.2 — 21 Desember 2026  
 **Status:** Baseline UI/UX T03 disetujui untuk demo dan setup frontend T07 pada 21 Desember 2026.
 **Penyusun:** Bagus Satrio Wicaksono, peserta magang IT.  

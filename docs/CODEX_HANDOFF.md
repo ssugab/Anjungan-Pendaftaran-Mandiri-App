@@ -1,5 +1,7 @@
 # APM RSUD Eka Candrarini · Handoff 22 Desember 2026
 
+**28 Desember 2026** · [Revisi mentor dan alur demo terbaru](REVISI_MENTOR.md) menggantikan bagian lama tentang Welcome, NIK, tanggal, rujukan dan tombol konfirmasi. Bagian lain tetap menjadi rujukan.
+
 ## Mulai di worktree yang benar
 
 - [Progres dan perintah PowerShell](../PROJECT_STATUS.md) · [Panduan Git](GIT_WORKTREE.md). APM-Fairuz lokal memakai feature/apm-fairuz dari c9192ed.

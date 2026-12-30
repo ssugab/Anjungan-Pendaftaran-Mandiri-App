@@ -1,5 +1,6 @@
 import { ArrowLeft, Keyboard, Lightbulb, ScanLine } from 'lucide-react'
 import { KioskLayout } from '../components/kiosk/KioskLayout'
+import { KioskDialog } from '../components/kiosk/KioskDialog'
 import { KioskButton } from '../components/kiosk/KioskButton'
 import { ManualCode } from './ManualCode'
 import scanner from './scanner.svg'
@@ -45,8 +46,10 @@ function BarcodeScan({ pending, error, send }) {
 
 export function Identification({ session, code, setCode, send, cancel, inputRef }) {
   const scan = session.method === 'scan'
+  const bookingError = ['UNREADABLE', 'NOT_FOUND', 'INVALID_FORMAT'].includes(session.error) && session.method !== 'nik'
+  const retry = () => send(scan ? 'RETRY_SCAN' : 'CODE_EDITED')
   const pending = session.screen === 'LOOKUP_PENDING'
-  const endSession = () => send('RESET_SESSION')
+  const endSession = () => session.payer ? send('CHANGE_METHOD', 'choose') : send('RESET_SESSION')
   const back = !scan && session.fromScan ? () => send('CHANGE_METHOD', 'scan') : endSession
   return (
     <KioskLayout step={1}
@@ -57,8 +60,19 @@ export function Identification({ session, code, setCode, send, cancel, inputRef 
       </>}>
       <div className="mx-auto w-full max-w-[1344px]">
         {scan ? <BarcodeScan pending={pending} error={session.error} send={send} /> :
-          <ManualCode code={code} setCode={setCode} error={session.error} send={send} inputRef={inputRef} />}
+          <ManualCode nik={session.method === 'nik'} code={code} setCode={setCode} error={session.error} send={send} inputRef={inputRef} />}
       </div>
+      {bookingError && !session.cancelRequested && (
+        <KioskDialog
+          title={scan ? 'Barcode tidak dapat digunakan' : 'Periksa kode booking'}
+          description="Cek kembali kode atau barcode di Mobile JKN atau tiket booking."
+          onClose={scan ? endSession : retry}
+          returnFocus={scan ? undefined : inputRef}
+        >
+          <KioskButton onClick={retry}>{scan ? 'Coba Pindai Lagi' : 'Periksa Kode'}</KioskButton>
+          {scan && <KioskButton secondary onClick={() => send('CHANGE_METHOD', 'manual')}>Masukkan Kode Booking</KioskButton>}
+        </KioskDialog>
+      )}
     </KioskLayout>
   )
 }

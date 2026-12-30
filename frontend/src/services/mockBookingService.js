@@ -2,6 +2,12 @@ import { fixtures, visit } from '../mocks/bookings'
 import { timings } from '../config/timings'
 import { fingerprintValid } from '../domain/kioskReducer'
 
+const demoNik = new Map([
+  ['0000000000000000', 'DEMO-VALID-01'],
+  ['0000000000000001', 'DEMO-FACE-12'],
+])
+const hospitalDate = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'Asia/Jakarta' })
+
 export function createBookingService() {
   const arrivals = new Map([['DEMO-DONE-03', { status: 'COMMITTED' }]])
   const unresolved = new Map()
@@ -32,6 +38,8 @@ export function createBookingService() {
     if (!session.id || !operationId || session.cancelRequested || !item || item.status || (!finalizing && session.screen !== 'VERIFIED') ||
         !Number.isFinite(session.face.verifiedAt) || session.face.verifiedAt < session.fingerprint.verifiedAt ||
         session.face.verifiedAt > Date.now() || !fingerprintValid(session, Date.now())) return 'REJECTED'
+    if (session.booking.date !== hospitalDate.format(Date.now())) return 'NOT_VISIT_DAY'
+    if (item.referral === 'INACTIVE') return 'INELIGIBLE'
     if (item.recheck) return item.recheck
     if (arrivals.has(bookingId)) return 'ALREADY_COMMITTED'
     if (unresolved.has(bookingId)) return 'UNKNOWN'
@@ -109,11 +117,13 @@ export function createBookingService() {
     return sheet.status
   }
 
-  function lookup(code, onResult) {
-    const key = code.trim().toUpperCase()
+  function lookup(code, onResult, method) {
+    const key = method === 'nik' ? demoNik.get(code) : code.trim().toUpperCase()
+    const item = fixtures.find(entry => entry.code === key)
+    const date = hospitalDate.format(Date.now() + (item?.dayOffset ?? 0) * 86400000)
     const timer = setTimeout(() => {
-      const item = fixtures.find(entry => entry.code === key)
-      if (!item) return onResult({ status: key ? 'NOT_FOUND' : 'EMPTY' })
+      if (!item) return onResult({ status: key || method === 'nik' ? 'NOT_FOUND' : 'EMPTY' })
+      if (date !== hospitalDate.format(Date.now())) return onResult({ status: 'NOT_VISIT_DAY', date })
       // Kode latihan menunjuk booking baru setelah kedatangan sebelumnya tercatat.
       const id = item.repeatable && demoNumber > 1 ? key + ':' + demoNumber : key
       if (arrivals.has(id)) return onResult({ status: 'ALREADY_COMMITTED' })
@@ -124,7 +134,7 @@ export function createBookingService() {
       if (item.status) return onResult({ status: item.status })
       onResult({
         status: 'ELIGIBLE',
-        booking: { ...visit, id, maskedCode: 'DEMO-••••-' + key.slice(-2) },
+        booking: { ...visit, id, date, referral: item.referral ?? 'ACTIVE', maskedCode: 'DEMO-••••-' + key.slice(-2) },
       })
     }, timings.lookup)
     return () => clearTimeout(timer)

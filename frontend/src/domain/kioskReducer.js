@@ -22,7 +22,7 @@ export function kioskReducer(state, event) {
   const { session } = state
   if (event.type === 'START_SESSION') {
     if (session.id || !event.sessionId) return state
-    return { ...state, session: { ...session, id: event.sessionId, method: event.method, screen: 'IDENTIFICATION' } }
+    return { ...state, session: { ...session, id: event.sessionId, payer: event.payer, method: event.method, screen: 'IDENTIFICATION' } }
   }
   if (!session.id || event.sessionId !== session.id) return state
 
@@ -43,6 +43,9 @@ export function kioskReducer(state, event) {
       const arrival = { ...state.arrival, status: event.status }
       if (event.status === 'UNKNOWN' && expected === 'FINALIZING') {
         return { ...state, arrival, session: { ...session, screen: 'CHECKING_ARRIVAL' } }
+      }
+      if (event.status === 'NOT_VISIT_DAY') {
+        return { ...state, arrival, session: { ...session, screen: 'WRONG_DAY', scheduledDate: session.booking.date, operationId: null } }
       }
       const ok = event.status === 'COMMITTED'
       return { ...state, arrival, session: { ...session, operationId: null,
@@ -126,7 +129,7 @@ export function kioskReducer(state, event) {
       if (!['IDENTIFICATION', 'LOOKUP_PENDING', 'CONFIRMATION', 'FACE', 'VERIFIED', 'PRINT_FAILED', 'HELP'].includes(session.screen)) return state
       return { ...state, session: { ...session, cancelRequested: event.type === 'REQUEST_CANCEL' } }
     case 'CHANGE_METHOD':
-      if (session.screen !== 'IDENTIFICATION' || !['scan', 'manual'].includes(event.method)) return state
+      if (session.screen !== 'IDENTIFICATION' || !['scan', 'manual', 'nik', 'choose'].includes(event.method)) return state
       return { ...state, session: { ...session, method: event.method, fromScan: session.method === 'scan', error: null } }
     case 'INVALID_CODE':
     case 'CODE_EDITED':
@@ -148,6 +151,9 @@ export function kioskReducer(state, event) {
       const next = { ...session, operationId: null }
       if (status === 'ELIGIBLE' && booking) {
         return { ...state, session: { ...next, screen: 'CONFIRMATION', booking } }
+      }
+      if (status === 'NOT_VISIT_DAY') {
+        return { ...state, session: { ...next, screen: 'WRONG_DAY', scheduledDate: event.result.date } }
       }
       const retry = status === 'EMPTY' || status === 'NOT_FOUND'
       return { ...state, session: {

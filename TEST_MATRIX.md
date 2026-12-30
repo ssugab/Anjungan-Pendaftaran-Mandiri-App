@@ -1,5 +1,7 @@
 # Matriks uji prototipe APM
 
+**28 Desember 2026** · [Revisi mentor dan alur demo terbaru](docs/REVISI_MENTOR.md) menggantikan bagian lama tentang Welcome, NIK, tanggal, rujukan dan tombol konfirmasi. Bagian lain tetap menjadi rujukan.
+
 **Draf 0.1 · 21 Desember 2026 · 36 kasus frontend belum dijalankan. Audit visual Stitch dicatat terpisah.**
 
 [PRD §4–10](PRD.md) · [Keputusan](DECISIONS.md) · [Desain](DESIGN.md) · [Handoff](DESIGN_HANDOFF.md) · [Tugas](TASKS.md)

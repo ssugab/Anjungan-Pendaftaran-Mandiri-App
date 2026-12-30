@@ -1,5 +1,7 @@
 # Keputusan APM RSUD Eka Candrarini
 
+**28 Desember 2026** · [Revisi mentor dan alur demo terbaru](docs/REVISI_MENTOR.md) menggantikan bagian lama tentang Welcome, NIK, tanggal, rujukan dan tombol konfirmasi. Bagian lain tetap menjadi rujukan.
+
 21 Desember 2026 · 14 putaran Grill-me · [PRD v0.2](PRD.md) · [Panduan agen](AGENTS.md)
 
 Keputusan berlaku untuk prototipe lokal dengan data sintetis. Pada 21 Desember 2026 pemilik menyetujui T04 dengan baseline T03 dan mengizinkan setup T07. Sisa review tercatat di [TASKS.md](TASKS.md). SOP, perangkat dan integrasi nyata memerlukan validasi tersendiri.

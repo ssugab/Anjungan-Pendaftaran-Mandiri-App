@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Check, CircleHelp, Cross } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 
 const stages = ['Identifikasi', 'Verifikasi', 'Dokumen']
 const date = new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeZone: 'Asia/Jakarta' })
@@ -34,7 +33,6 @@ export function KioskLayout({ step, children, footerActions }) {
             <p className="text-lg text-muted-foreground">Anjungan Pendaftaran Mandiri (APM)</p>
           </div>
         </div>
-        <Badge className="border-amber-300 bg-amber-50 px-4 py-1 text-lg text-amber-900">Mode simulasi</Badge>
         <Clock />
       </header>
       {step && (

@@ -1,8 +1,10 @@
 # Progres APM RSUD Eka Candrarini
 
-23 Desember 2026 - Frontend `6ab99bd` - [Mulai bekerja di branch Fairuz](docs/GIT_WORKTREE.md)
+**28 Desember 2026** · [Revisi mentor dan alur demo terbaru](docs/REVISI_MENTOR.md) menggantikan bagian lama tentang Welcome, NIK, tanggal, rujukan dan tombol konfirmasi. Bagian lain tetap menjadi rujukan. Fokus tim berikutnya adalah alur umum, dua booking dan verifikasi identitas. Lint, build dan 69 tes lulus.
 
-**Fokus saat ini** · [B02.2 konfirmasi kunjungan APM-04](docs/B02.md#b022--konfirmasi-kunjungan-apm-04). B02.1 disepakati 1A dan 2A. Waktu penerbitan antrean dan hubungan FRISTA dengan pencatatan kehadiran di HINTS masih menunggu mentor. Demo hanya memakai data sintetis. [Panduan kolaborasi Git](docs/GIT_WORKTREE.md).
+28 Desember 2026 - Revisi demo lokal - [Mulai bekerja di branch Fairuz](docs/GIT_WORKTREE.md)
+
+**25 Desember 2026** · [B02.3 verifikasi](docs/B02.md#b023--verifikasi-apm-05-dan-apm-06). B02.1 disepakati 1A dan 2A. B02.2 disepakati 3C dan 4D, klasifikasi per bidang masih usulan. Privasi nama, penerbitan antrean dan pencatatan kehadiran HINTS menunggu mentor. Demo hanya memakai data sintetis. [Panduan kolaborasi Git](docs/GIT_WORKTREE.md).
 
 **Pemeriksaan B02** · Badge kuning Mode simulasi dipulihkan. Lint, Vitest 64/64 dan build lulus. Kedua pilihan pemulihan barcode dan pemeriksaan APM-04 melalui tombol lulus di dua resolusi.
 

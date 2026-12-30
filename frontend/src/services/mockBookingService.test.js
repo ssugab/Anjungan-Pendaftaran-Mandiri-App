@@ -18,11 +18,11 @@ function send(type, fields = {}) {
   state = kioskReducer(state, { type, sessionId: 'A', ...fields })
 }
 
-function lookup(code) {
+function lookup(code, method) {
   state = createInitialState()
   send('START_SESSION')
   send('LOOKUP_STARTED', { operationId: 'lookup' })
-  service.lookup(code, result => send('LOOKUP_FINISHED', { operationId: 'lookup', result }))
+  service.lookup(code, result => send('LOOKUP_FINISHED', { operationId: 'lookup', result }), method)
   vi.advanceTimersByTime(1000)
 }
 
@@ -378,4 +378,39 @@ test('setelah rekonsiliasi, reset sukses pada detik 15', async () => {
   expect(state.session.successSecondsLeft).toBe(1)
   send('SUCCESS_TICK', { operationId: 'print', elapsed: 15000 })
   expect(state).toEqual(createInitialState())
+})
+
+test.each([
+  ['DEMO-TOMORROW-24', '29 Desember 2026'],
+  ['DEMO-YESTERDAY-25', '27 Desember 2026'],
+])('tolak jadwal di luar hari WIB %s', (code, date) => {
+  vi.setSystemTime(new Date('2026-12-27T17:01:00Z'))
+  lookup(code)
+  expect(state.session).toMatchObject({ screen: 'WRONG_DAY', scheduledDate: date, booking: null })
+})
+
+test('cek hari lagi saat finalisasi melewati tengah malam WIB', () => {
+  vi.setSystemTime(new Date('2026-12-28T16:59:50Z'))
+  lookup('DEMO-VALID-01')
+  verify('fingerprint')
+  verify('face')
+  vi.advanceTimersByTime(4000)
+  expect(service.commit(state.session, 'arrival')).toBe('NOT_VISIT_DAY')
+})
+
+test('NIK sintetis berbeda gagal wajah tiga kali tanpa kedatangan', () => {
+  lookup('0000000000000001', 'nik')
+  verify('fingerprint')
+  for (let i = 0; i < 3; i++) verify('face')
+  expect(state.session).toMatchObject({ screen: 'HELP', error: 'MISMATCH' })
+  expect(state.arrival.status).toBe('IDLE')
+})
+
+test('NIK asing tidak memberi detail dan rujukan tidak aktif memblokir commit', () => {
+  lookup('0000000000000002', 'nik')
+  expect(state.session).toMatchObject({ screen: 'IDENTIFICATION', booking: null, error: 'NOT_FOUND' })
+  lookup('DEMO-REFERRAL-26')
+  verify('fingerprint')
+  verify('face')
+  expect(service.commit(state.session, 'arrival')).toBe('INELIGIBLE')
 })

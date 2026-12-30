@@ -22,7 +22,7 @@ export default function App({ Lab }) {
   const idleSelection = useRef(null)
   const [handledGuide, setHandledGuide] = useState(null)
 
-  function send(type, method) {
+  function send(type, method, payer) {
     const sessionId = id ?? crypto.randomUUID()
     lastActivity.current = Date.now()
     if (type === 'CHANGE_METHOD' || type === 'RETRY_SCAN') setCode('')
@@ -31,11 +31,10 @@ export default function App({ Lab }) {
       dispatch({ type, sessionId, operationId: crypto.randomUUID(), now: Date.now() })
       return
     }
-    if (type === 'RESET_SESSION' || type === 'REENTER_CODE') {
+    if (type === 'RESET_SESSION') {
       setCode('')
       setHandledGuide(null)
       dispatch({ type: 'RESET_SESSION', sessionId })
-      if (type === 'REENTER_CODE') dispatch({ type: 'START_SESSION', sessionId: crypto.randomUUID(), method: 'manual' })
       return
     }
     if (type === 'VERIFY_STARTED') {
@@ -43,7 +42,7 @@ export default function App({ Lab }) {
         stage: screen === 'FACE' ? 'face' : 'fingerprint', now: Date.now() })
       return
     }
-    dispatch({ type, sessionId, method, operationId: type === 'LOOKUP_STARTED' ? crypto.randomUUID() : null })
+    dispatch({ type, sessionId, method, payer, operationId: type === 'LOOKUP_STARTED' ? crypto.randomUUID() : null })
   }
 
   useEffect(() => {
@@ -60,7 +59,8 @@ export default function App({ Lab }) {
     const lookupCode = method === 'scan' && !code ? 'DEMO-VALID-01' : code
     return bookingService.lookup(lookupCode, result => {
       dispatch({ type: 'LOOKUP_FINISHED', sessionId: id, operationId, result })
-    })
+      if (method === 'nik') setCode('')
+    }, method)
   }, [method, id, operationId, code, screen, cancelRequested])
 
   useEffect(() => {
@@ -193,8 +193,18 @@ export default function App({ Lab }) {
       (screen === 'CONFIRMATION' && (operationId || state.session.fingerprint.attempts))) {
     return <Verification session={state.session} send={send} cancel={cancel} />
   }
+  if (screen === 'WRONG_DAY') {
+    const home = () => send('RESET_SESSION')
+    return <KioskLayout step={1}>
+      <KioskDialog title="Jadwal kunjungan bukan hari ini" onClose={home}
+        description={`Check-in hanya dapat dilakukan pada tanggal kunjungan yang telah dijadwalkan, yaitu ${state.session.scheduledDate}. Silakan periksa kembali jadwal Anda atau hubungi petugas pendaftaran.`}>
+        <KioskButton onClick={home}>Kembali ke Layar Utama</KioskButton>
+      </KioskDialog>
+    </KioskLayout>
+  }
   if (screen === 'CONFIRMATION') {
-    return <VisitScreen booking={booking} guideId={handledGuide === id ? null : id}
+    return <VisitScreen booking={booking} general={state.session.payer === 'general'} restricted={method === 'nik'}
+      guideId={handledGuide === id || cancelRequested || state.session.payer === 'general' || booking.referral === 'INACTIVE' ? null : id}
       markHandled={setHandledGuide} send={send} cancel={cancel} />
   }
   if (screen === 'HELP') {
@@ -203,7 +213,9 @@ export default function App({ Lab }) {
       cancel={cancel} onHome={() => send('RESET_SESSION')} />
   }
   if (Lab && !method) return <Lab session={state.session} send={send} code={code} setCode={setCode} />
-  if (screen === 'WELCOME') return <Welcome onStart={choice => send('START_SESSION', choice)} />
+  if (screen === 'WELCOME') return <Welcome onStart={payer => send('START_SESSION', 'choose', payer)} />
+  if (method === 'choose') return <Welcome payer={state.session.payer} cancel={cancel}
+    onBack={() => send('RESET_SESSION')} onStart={choice => send('CHANGE_METHOD', choice)} />
   if (screen === 'IDENTIFICATION' || (screen === 'LOOKUP_PENDING' && method === 'scan')) {
     return <Identification session={state.session} code={code} setCode={setCode} send={send} cancel={cancel} inputRef={bookingInput} />
   }
@@ -229,7 +241,7 @@ function CancelSession({ open, send }) {
   </>
 }
 
-export function VisitScreen({ booking, guideId, markHandled, send, cancel }) {
+export function VisitScreen({ booking, general, restricted, guideId, markHandled, send, cancel }) {
   const [dialog, setDialog] = useState(null)
   const trigger = useRef(null)
   const fristaButton = useRef(null)
@@ -242,7 +254,11 @@ export function VisitScreen({ booking, guideId, markHandled, send, cancel }) {
     }, timings.fristaGuide)
     return () => clearTimeout(timer)
   }, [guideId, markHandled, dialog])
-  const visit = [
+  const inactive = booking.referral === 'INACTIVE'
+  const visit = restricted ? [
+    [UserRound, 'Identitas', 'Menunggu verifikasi'],
+    [CalendarDays, 'Tanggal kunjungan', booking.date],
+  ] : [
     [UserRound, 'Nama pasien', booking.name],
     [Ticket, 'Kode booking', booking.maskedCode],
     [ListOrdered, 'Nomor antrean', booking.queue],
@@ -263,7 +279,8 @@ export function VisitScreen({ booking, guideId, markHandled, send, cancel }) {
       <section className="mx-auto grid w-full max-w-6xl gap-5 [@media(max-height:800px)]:gap-3">
         <div>
           <h1 className="text-4xl font-bold">Informasi Kunjungan Pasien</h1>
-          <p className="mt-2 text-xl text-muted-foreground">Periksa data kunjungan Anda sebelum melanjutkan verifikasi.</p>
+          <p className="mt-2 text-xl text-muted-foreground">{general ? 'Untuk pasien umum, lanjutkan check-in bersama petugas pendaftaran.' :
+            restricted ? 'Detail kunjungan disembunyikan sampai identitas terverifikasi.' : 'Periksa data kunjungan Anda sebelum melanjutkan verifikasi.'}</p>
         </div>
         <dl className="grid gap-3 rounded-[20px] border border-slate-200 bg-white p-4 lg:grid-cols-4 [@media(max-height:800px)]:p-2">
           {visit.map(([Icon, label, value]) => (
@@ -273,39 +290,32 @@ export function VisitScreen({ booking, guideId, markHandled, send, cancel }) {
             </div>
           ))}
         </dl>
-        <div className="grid gap-4 lg:grid-cols-[2fr_3fr]">
-          <KioskButton secondary onClick={e => openDialog(e, 'mismatch')}>Data Tidak Sesuai</KioskButton>
-          <KioskButton ref={fristaButton} className="min-h-20 text-2xl" onClick={e => openDialog(e, 'frista')}>
-            <Fingerprint size={32} aria-hidden="true" /> Lanjut Verifikasi FRISTA <ArrowRight aria-hidden="true" />
-          </KioskButton>
-        </div>
+        {general ? <KioskButton onClick={() => send('RESET_SESSION')}>Kembali ke Layar Utama</KioskButton> :
+          <div className="grid gap-4 lg:grid-cols-[2fr_3fr]">
+            <KioskButton secondary onClick={e => openDialog(e, 'referral')}>Cek Rujukan</KioskButton>
+            {inactive ? <p role="alert" className="text-xl">Rujukan tidak aktif. Silakan temui petugas pendaftaran.</p> :
+              <KioskButton ref={fristaButton} className="min-h-20 text-2xl" onClick={e => openDialog(e, 'frista')}>
+                <Fingerprint size={32} aria-hidden="true" /> Lanjut Verifikasi FRISTA <ArrowRight aria-hidden="true" />
+              </KioskButton>}
+          </div>}
       </section>
-      {dialog && (
-        <KioskDialog
-          title={dialog === 'frista' ? 'Simulasi FRISTA' : 'Data kunjungan tidak sesuai?'}
-          description={dialog === 'frista'
-            ? 'Pastikan data kunjungan Anda benar. Simulasi ini tidak menggunakan sensor atau kamera.'
-            : 'Periksa kode booking pada bukti pendaftaran. Jika data tetap berbeda, temui petugas di sebelah anjungan. Jadwal kunjungan Anda tidak akan dibatalkan.'}
-          onClose={() => setDialog(null)}
-          returnFocus={trigger}
-        >
-          {dialog === 'frista' ? (
-            <>
-              <div className="grid justify-items-center gap-3 rounded-xl bg-secondary p-5 text-secondary-foreground">
-                <Fingerprint size={64} aria-hidden="true" />
-                <p className="text-2xl font-semibold">Sidik jari · 1 dari 2</p>
-                <p className="text-lg">Pastikan tangan bersih dan kering. Verifikasi wajah menyusul setelah sidik jari berhasil.</p>
-              </div>
-              <KioskButton onClick={() => send('VERIFY_STARTED')}>Mulai Simulasi Sidik Jari</KioskButton>
-              <KioskButton secondary onClick={() => setDialog(null)}>Periksa Kembali Data</KioskButton>
-            </>
-          ) : (
-            <div className="grid gap-3">
-              <KioskButton onClick={() => send('REENTER_CODE')}>Masukkan Ulang Kode Booking</KioskButton>
-              <KioskButton secondary onClick={() => setDialog(null)}>Periksa Kembali Data</KioskButton>
-              <KioskButton className="border-destructive bg-destructive active:bg-red-800" onClick={() => send('RESET_SESSION')}>Akhiri Sesi</KioskButton>
-            </div>
-          )}
+      {dialog === 'referral' && (
+        <KioskDialog title="Status rujukan" onClose={() => setDialog(null)} returnFocus={trigger}
+          description={inactive ? 'Rujukan tidak aktif. Silakan temui petugas pendaftaran.' : 'Rujukan aktif untuk kunjungan ini (simulasi).'}>
+          <KioskButton onClick={() => setDialog(null)}>Kembali ke Informasi Kunjungan</KioskButton>
+        </KioskDialog>
+      )}
+      {dialog === 'frista' && (
+        <KioskDialog title="Simulasi FRISTA"
+          description="Verifikasi BPJS menggunakan aplikasi terpisah. Latihan ini tidak menggunakan sensor atau kamera."
+          onClose={() => setDialog(null)} returnFocus={trigger}>
+          <div className="grid justify-items-center gap-3 rounded-xl bg-secondary p-5 text-secondary-foreground">
+            <Fingerprint size={64} aria-hidden="true" />
+            <p className="text-2xl font-semibold">Sidik jari · 1 dari 2</p>
+            <p className="text-lg">Pastikan tangan bersih dan kering. Verifikasi wajah menyusul setelah sidik jari berhasil.</p>
+          </div>
+          <KioskButton onClick={() => send('VERIFY_STARTED')}>Mulai Simulasi Sidik Jari</KioskButton>
+          <KioskButton secondary onClick={() => setDialog(null)}>Periksa Kembali Data</KioskButton>
         </KioskDialog>
       )}
     </KioskLayout>

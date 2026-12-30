@@ -1,5 +1,7 @@
 # Handoff desain APM RSUD Eka Candrarini
 
+**28 Desember 2026** · [Revisi mentor dan alur demo terbaru](docs/REVISI_MENTOR.md) menggantikan bagian lama tentang Welcome, NIK, tanggal, rujukan dan tombol konfirmasi. Bagian lain tetap menjadi rujukan.
+
 **Versi 0.2 · 21 Desember 2026 · Baseline T03 disetujui untuk demo dengan tindak lanjut review**
 
 [Stitch setelah final polish](https://stitch.google.com/projects/2207828674042396479) · [DESIGN.md](DESIGN.md) · [PRD v0.2](PRD.md) · [DECISIONS.md](DECISIONS.md) · [Agenda mentor dan Senior IT](docs/PERTANYAAN_MENTOR_DAN_SENIOR_IT.md)
