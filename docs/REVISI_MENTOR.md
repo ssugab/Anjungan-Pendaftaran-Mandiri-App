@@ -17,6 +17,17 @@ Menurut arahan mentor, RS perlu menyediakan APM untuk mendukung layanan peserta 
 | APM-04 BPJS | Setelah informasi kunjungan, Cek Rujukan membuka dialog opsional. Fixture tidak aktif menghentikan alur. | Terpisah dari verifikasi identitas. Belum dipastikan bagaimana surat kontrol, rujukan dan pengecualian diperiksa. D-14 tetap terbuka. |
 | D-02, D-03, D-07 | FRISTA mempunyai aplikasi sendiri menurut mentor. Demo mempertahankan simulasi internal sidik jari lalu wajah, tiga upaya total per tahap. | Konfirmasi urutan, perpindahan aplikasi, identitas operasi, hasil tepercaya dan pencatatan HINTS. Jangan simpulkan hasil dari aplikasi yang ditutup atau verifikasi wajah saja. |
 
+## Draf alur Pasien Umum dan pilihan dokter
+
+| Situasi | Alur usulan |
+|---|---|
+| Sudah punya booking | Cari booking, cek Hari-H, lalu tampilkan poli, tanggal dan jam layanan yang tercatat di APM-04. Jika pemilihan dokter diizinkan, filter dokter menggunakan poli, tanggal dan slot jam tersebut. Setelah konfirmasi, ikuti SOP Pasien Umum. Demo saat ini mengarahkan ke petugas. |
+| Belum punya booking | Alur menunggu mentor. Jika pendaftaran di APM diizinkan, pasien perlu mendapat jadwal dahulu sebelum aturan pemilihan dokter di APM-04 dapat dipakai. |
+
+**Usulan pengguna** · Gunakan jam yang sudah ada di Informasi Kunjungan Pasien. Dropdown cukup menampilkan nama dokter yang praktik pada poli dan slot tersebut. Contoh, booking Poli Mata pukul 10.00–11.00 WIB hanya menampilkan dokter yang dapat melayani slot itu. Dokter yang baru mulai pukul 13.00 WIB tidak muncul. Cocokkan slot dan ketersediaan dengan jadwal resmi RS. Jika daftar kosong atau slot sudah penuh saat konfirmasi, usulkan arahan ke petugas tanpa mengubah booking.
+
+**Usulan tampilan** · Jika booking sudah mencatat dokter, tampilkan nama tersebut. Buka pilihan lain hanya jika mentor mengizinkan pergantian dokter pada booking aktif. Jika hanya satu dokter memenuhi syarat, cukup tampilkan namanya. Pendaftaran baru, perubahan dokter, kuota dan dampaknya pada antrean serta barcode masih menunggu konfirmasi.
+
 ## Pertanyaan yang ditampung
 
 **P3 sementara** · Pengguna menduga dokter dapat dipilih juga pada booking yang sudah ada. Konfirmasi apakah pilihan tersebut mengubah booking atau memilih dari jadwal yang tersedia. Sebelum desain disetujui, tentukan siapa yang memvalidasi poli, dokter, jadwal, kuota, rujukan serta dampak pada antrean dan barcode.
@@ -27,7 +38,7 @@ Menurut arahan mentor, RS perlu menyediakan APM untuk mendukung layanan peserta 
 
 1. Bagaimana pasien umum mendapatkan booking baru, membayar, memverifikasi identitas dan mencetak karcis? Apakah pasien lama dan baru berbeda?
 2. Jika pasien punya dua booking Hari-H, kapan aman menampilkan pilihan dan apakah masing-masing punya antrean sendiri? Usulan setelah identitas terbukti, gunakan kartu kunjungan berisi poli, dokter dan jam. Proses satu booking per sesi.
-3. Apakah pilihan dokter hanya untuk pendaftaran baru? Jika ya, pilih poli kemudian tampilkan dokter praktik hari itu beserta jam dan kuota. Periksa ulang ketersediaan sebelum reservasi. Jangan mengganti dokter pada booking yang ada tanpa alur perubahan resmi.
+3. Apakah Pasien Umum boleh memilih atau mengganti dokter di APM-04 pada poli, tanggal dan jam booking yang sama? Apakah jam layanan di APM-04 merupakan slot yang pasti atau rentang perkiraan? Siapa yang mengonfirmasi dokter dan kuota serta apa dampaknya pada booking, antrean dan barcode jika dokter berubah atau tidak tersedia? Lihat M19–M20 di [agenda mentor](PERTANYAAN_MENTOR_DAN_SENIOR_IT.md).
 4. Siapa mengonfirmasi identitas pasien umum dan BPJS sebelum detail terlihat? Kapan nomor antrean diterbitkan dan bagaimana memeriksa hasil jika FRISTA terputus?
 
 ## Tiga anjungan dan kebutuhan infrastruktur
