@@ -124,9 +124,14 @@ export function kioskReducer(state, event) {
     case 'FINGERPRINT_EXPIRED':
       if (!['FACE', 'VERIFIED'].includes(session.screen) || fingerprintValid(session, event.now)) return state
       return { ...state, session: { ...session, screen: 'HELP', operationId: null, error: 'EXPIRED' } }
+    case 'SELECT_BOOKING': {
+      const booking = session.candidates?.[event.index]
+      if (session.screen !== 'PICK_BOOKING' || session.cancelRequested || !booking) return state
+      return { ...state, session: { ...session, screen: 'CONFIRMATION', booking, candidates: null } }
+    }
     case 'REQUEST_CANCEL':
     case 'RESUME_IDENTIFICATION':
-      if (!['IDENTIFICATION', 'LOOKUP_PENDING', 'CONFIRMATION', 'FACE', 'VERIFIED', 'PRINT_FAILED', 'HELP'].includes(session.screen)) return state
+      if (!['IDENTIFICATION', 'LOOKUP_PENDING', 'PICK_BOOKING', 'CONFIRMATION', 'FACE', 'VERIFIED', 'PRINT_FAILED', 'HELP'].includes(session.screen)) return state
       return { ...state, session: { ...session, cancelRequested: event.type === 'REQUEST_CANCEL' } }
     case 'CHANGE_METHOD':
       if (session.screen !== 'IDENTIFICATION' || !['scan', 'manual', 'nik', 'choose'].includes(event.method)) return state
@@ -147,8 +152,11 @@ export function kioskReducer(state, event) {
       } }
     case 'LOOKUP_FINISHED': {
       if (session.cancelRequested || session.screen !== 'LOOKUP_PENDING' || session.operationId !== event.operationId) return state
-      const { status, booking } = event.result
+      const { status, booking, bookings } = event.result
       const next = { ...session, operationId: null }
+      if (status === 'ELIGIBLE' && bookings) {
+        return { ...state, session: { ...next, screen: 'PICK_BOOKING', candidates: bookings } }
+      }
       if (status === 'ELIGIBLE' && booking) {
         return { ...state, session: { ...next, screen: 'CONFIRMATION', booking } }
       }

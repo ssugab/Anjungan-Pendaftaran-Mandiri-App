@@ -25,6 +25,8 @@ export const fixtures = [
   { code: 'DEMO-PRINT-21', print: ['UNKNOWN'], printCheck: 'SUCCESS' },
   { code: 'DEMO-PENDING-22', commit: 'UNKNOWN', reconciliation: 'UNKNOWN' },
   { code: 'DEMO-REJECT-23', commit: 'UNKNOWN', reconciliation: 'REJECTED', rejection: 'SCHEDULE_CANCELLED' },
+  // Kunjungan kedua untuk NIK sintetis 0000000000000003 (D-41): tanggal sama, poli dan jam berbeda.
+  { code: 'DEMO-NIK-03', visit: { queue: 'B-017', clinic: 'Poli Penyakit Dalam', doctor: 'dr. Sri Contoh', time: '13.00–14.00 WIB' } },
 ]
 
 export const visit = {

@@ -414,3 +414,18 @@ test('NIK asing tidak memberi detail dan rujukan tidak aktif memblokir commit', 
   verify('face')
   expect(service.commit(state.session, 'arrival')).toBe('INELIGIBLE')
 })
+
+test('NIK dengan dua kunjungan hari ini meminta pemilihan, pilihan menentukan booking', () => {
+  lookup('0000000000000003', 'nik')
+  expect(state.session).toMatchObject({ screen: 'PICK_BOOKING', booking: null })
+  expect(state.session.candidates).toHaveLength(2)
+  send('SELECT_BOOKING', { index: 1 })
+  expect(state.session).toMatchObject({ screen: 'CONFIRMATION' })
+  expect(state.session.booking).toMatchObject({ id: 'DEMO-NIK-03', queue: 'B-017', clinic: 'Poli Penyakit Dalam' })
+})
+
+test('NIK dengan satu kunjungan langsung ke konfirmasi tanpa pemilihan', () => {
+  lookup('0000000000000000', 'nik')
+  expect(state.session.screen).toBe('CONFIRMATION')
+  expect(state.session.candidates).toBeUndefined()
+})

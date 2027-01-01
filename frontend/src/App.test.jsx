@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
-import App, { VisitScreen } from './App'
+import App, { PickBooking, VisitScreen } from './App'
 import { fixtures, visit } from './mocks/bookings'
 import { normalizeBooking, keyboardRows, validDemoCode } from './config/booking'
 import { Assistance } from './screens/Assistance'
@@ -78,4 +78,23 @@ test('konfirmasi menampilkan tujuh data hasil lookup', () => {
   expect(html).not.toContain('NIK')
   expect(html).not.toContain('Simulasi FRISTA')
   expect(html).toContain('aria-current="step"')
+})
+
+test('jalur NIK sebelum verifikasi hanya menampilkan identitas, tanggal, dan status', () => {
+  const html = renderToStaticMarkup(<VisitScreen booking={{ ...visit, maskedCode: 'DEMO-••••-01' }} restricted />)
+  expect(html.match(/<dt /g)).toHaveLength(3)
+  expect(html).toContain(visit.date)
+  expect(html).toContain('Layak check-in hari ini')
+  for (const detail of [visit.name, visit.queue, visit.clinic, visit.doctor, visit.time]) {
+    expect(html).not.toContain(detail)
+  }
+})
+
+test('pilih kunjungan tidak menampilkan poli atau jam sebelum verifikasi', () => {
+  const candidates = [{ ...visit, id: 'A' }, { ...visit, id: 'B', clinic: 'Poli Penyakit Dalam', time: '13.00–14.00 WIB' }]
+  const html = renderToStaticMarkup(<PickBooking candidates={candidates} onSelect={() => {}} />)
+  expect(html).toContain('Kunjungan 1')
+  expect(html).toContain('Kunjungan 2')
+  expect(html).not.toContain('Poli Mata')
+  expect(html).not.toContain('13.00–14.00')
 })

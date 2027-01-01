@@ -73,6 +73,8 @@ Keputusan berlaku untuk prototipe lokal dengan data sintetis. Pada 21 Desember 2
 | D-37 | Header memuat logo yang disetujui, nama RSUD, tanggal dan jam sistem. Footer memuat bantuan langsung. Jam sistem terpisah dari detail kunjungan D-06. |
 | D-38 | Revisi Stitch Canvas APM-01–10 telah ditinjau pada dua ukuran. Baseline T03 disetujui untuk demo. Dialog, kondisi gagal dan aksesibilitas tetap perlu diuji. |
 | D-39 | Rencana dokumentasi mencakup AGENTS.md, PRD.md, DECISIONS.md, DESIGN.md, DESIGN_HANDOFF.md, TASKS.md, TEST_MATRIX.md, LEARNING.md dan enam skill proyek. |
+| D-40 | Pencarian dengan NIK diizinkan sebagai jalur cadangan untuk pasien yang tidak ingat kode booking atau tiketnya hilang (disetujui pemilik; izin mentor menurut pemilik, konfirmasi tertulis dan pengamanan 2D masih terbuka). Di demo hanya NIK sintetis 16 angka nol. Tidak ada input nama. |
+| D-41 | Jalur NIK: satu kunjungan hari ini langsung ke konfirmasi; lebih dari satu, pasien memilih salah satu. Sebelum verifikasi hanya tanggal dan status yang tampil. Nomor antrean, dokter, poli dan jam setelah verifikasi. Pilihan tanpa poli atau jam belum dapat dibedakan pasien; perlu dikonfirmasi mentor. |
 
 Enam skill yang direncanakan adalah apm-requirements, apm-kiosk-ux, apm-frontend, apm-qa, apm-privacy dan apm-mentor. D-39 menetapkan cakupan rencana. Pembuatan artefak lanjutan menunggu izin.
 

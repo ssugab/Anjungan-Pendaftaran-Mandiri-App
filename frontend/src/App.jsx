@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { createInitialState, kioskReducer } from './domain/kioskReducer'
 import { bookingService } from './services/mockBookingService'
 import { timings } from './config/timings'
-import { ArrowRight, LoaderCircle, CalendarDays, Clock, Fingerprint, Hospital, ListOrdered, Stethoscope, Ticket, UserRound, X } from 'lucide-react'
+import { ArrowRight, LoaderCircle, CalendarDays, Clock, Fingerprint, Hospital, ListOrdered, ShieldCheck, Stethoscope, Ticket, UserRound, X } from 'lucide-react'
 import { Verification } from './screens/Verification'
 import { Documents } from './screens/Documents'
 import { KioskLayout } from '@/components/kiosk/KioskLayout'
@@ -202,6 +202,10 @@ export default function App({ Lab }) {
       </KioskDialog>
     </KioskLayout>
   }
+  if (screen === 'PICK_BOOKING') {
+    return <PickBooking candidates={state.session.candidates}
+      onSelect={index => dispatch({ type: 'SELECT_BOOKING', sessionId: id, index })} cancel={cancel} />
+  }
   if (screen === 'CONFIRMATION') {
     return <VisitScreen booking={booking} general={state.session.payer === 'general'} restricted={method === 'nik'}
       guideId={handledGuide === id || cancelRequested || state.session.payer === 'general' || booking.referral === 'INACTIVE' ? null : id}
@@ -223,6 +227,28 @@ export default function App({ Lab }) {
     return <KioskLayout step={1} footerActions={cancel}><p role="status" className="text-center text-2xl">Mencari kunjungan…</p></KioskLayout>
   }
   return <Assistance onHome={() => send('RESET_SESSION')} />
+}
+
+// Pencarian NIK dengan lebih dari satu kunjungan hari ini (D-41). Sebelum verifikasi hanya tanggal yang ditampilkan.
+export function PickBooking({ candidates, onSelect, cancel }) {
+  return (
+    <KioskLayout step={1} footerActions={cancel}>
+      <section className="mx-auto grid w-full max-w-4xl gap-5">
+        <div>
+          <h1 className="text-4xl font-bold">Pilih kunjungan Anda hari ini</h1>
+          <p className="mt-2 text-xl text-muted-foreground">Ada lebih dari satu jadwal untuk identitas ini. Pilih satu untuk melanjutkan.</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          {candidates.map((item, index) => (
+            <KioskButton key={item.id} secondary className="min-h-24 flex-col text-2xl font-bold" onClick={() => onSelect(index)}>
+              <span>Kunjungan {index + 1}</span>
+              <span className="text-lg font-normal text-muted-foreground">{item.date} · Siap diverifikasi</span>
+            </KioskButton>
+          ))}
+        </div>
+      </section>
+    </KioskLayout>
+  )
 }
 
 function CancelSession({ open, send }) {
@@ -258,6 +284,7 @@ export function VisitScreen({ booking, general, restricted, guideId, markHandled
   const visit = restricted ? [
     [UserRound, 'Identitas', 'Menunggu verifikasi'],
     [CalendarDays, 'Tanggal kunjungan', booking.date],
+    [ShieldCheck, 'Status', 'Layak check-in hari ini'],
   ] : [
     [UserRound, 'Nama pasien', booking.name],
     [Ticket, 'Kode booking', booking.maskedCode],

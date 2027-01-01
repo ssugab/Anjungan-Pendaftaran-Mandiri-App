@@ -2,9 +2,11 @@ import { fixtures, visit } from '../mocks/bookings'
 import { timings } from '../config/timings'
 import { fingerprintValid } from '../domain/kioskReducer'
 
+// NIK sintetis saja (16 angka nol). Satu NIK dapat memiliki lebih dari satu kunjungan hari ini (D-41).
 const demoNik = new Map([
-  ['0000000000000000', 'DEMO-VALID-01'],
-  ['0000000000000001', 'DEMO-FACE-12'],
+  ['0000000000000000', ['DEMO-VALID-01']],
+  ['0000000000000001', ['DEMO-FACE-12']],
+  ['0000000000000003', ['DEMO-VALID-01', 'DEMO-NIK-03']],
 ])
 const hospitalDate = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'Asia/Jakarta' })
 
@@ -117,25 +119,35 @@ export function createBookingService() {
     return sheet.status
   }
 
-  function lookup(code, onResult, method) {
-    const key = method === 'nik' ? demoNik.get(code) : code.trim().toUpperCase()
+  function describe(key) {
     const item = fixtures.find(entry => entry.code === key)
-    const date = hospitalDate.format(Date.now() + (item?.dayOffset ?? 0) * 86400000)
+    if (!item) return { status: key ? 'NOT_FOUND' : 'EMPTY' }
+    const date = hospitalDate.format(Date.now() + (item.dayOffset ?? 0) * 86400000)
+    if (date !== hospitalDate.format(Date.now())) return { status: 'NOT_VISIT_DAY', date }
+    // Kode latihan menunjuk booking baru setelah kedatangan sebelumnya tercatat.
+    const id = item.repeatable && demoNumber > 1 ? key + ':' + demoNumber : key
+    if (arrivals.has(id)) return { status: 'ALREADY_COMMITTED' }
+    if (unresolved.has(key)) {
+      const { status, rejection } = unresolved.get(key)
+      return { status, rejection }
+    }
+    if (item.status) return { status: item.status }
+    return {
+      status: 'ELIGIBLE',
+      booking: { ...visit, ...item.visit, id, date, referral: item.referral ?? 'ACTIVE', maskedCode: 'DEMO-••••-' + key.slice(-2) },
+    }
+  }
+
+  function lookup(code, onResult, method) {
+    const keys = method === 'nik' ? (demoNik.get(code) ?? []) : [code.trim().toUpperCase()]
     const timer = setTimeout(() => {
-      if (!item) return onResult({ status: key || method === 'nik' ? 'NOT_FOUND' : 'EMPTY' })
-      if (date !== hospitalDate.format(Date.now())) return onResult({ status: 'NOT_VISIT_DAY', date })
-      // Kode latihan menunjuk booking baru setelah kedatangan sebelumnya tercatat.
-      const id = item.repeatable && demoNumber > 1 ? key + ':' + demoNumber : key
-      if (arrivals.has(id)) return onResult({ status: 'ALREADY_COMMITTED' })
-      if (unresolved.has(key)) {
-        const { status, rejection } = unresolved.get(key)
-        return onResult({ status, rejection })
-      }
-      if (item.status) return onResult({ status: item.status })
-      onResult({
-        status: 'ELIGIBLE',
-        booking: { ...visit, id, date, referral: item.referral ?? 'ACTIVE', maskedCode: 'DEMO-••••-' + key.slice(-2) },
-      })
+      if (method !== 'nik') return onResult(describe(keys[0]))
+      if (keys.length === 0) return onResult({ status: 'NOT_FOUND' })
+      const results = keys.map(describe)
+      const eligible = results.filter(result => result.status === 'ELIGIBLE')
+      if (eligible.length === 0) return onResult(results[0])
+      if (eligible.length === 1) return onResult(eligible[0])
+      onResult({ status: 'ELIGIBLE', bookings: eligible.map(result => result.booking) })
     }, timings.lookup)
     return () => clearTimeout(timer)
   }
