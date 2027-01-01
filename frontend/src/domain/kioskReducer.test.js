@@ -15,6 +15,7 @@ test('timer pindai tidak memulai lookup saat konfirmasi batal atau setelah beral
   const resumed = kioskReducer(paused, event('RESUME_IDENTIFICATION'))
   expect(kioskReducer(resumed, delayed).session.screen).toBe('LOOKUP_PENDING')
   const manual = kioskReducer(resumed, event('CHANGE_METHOD', { method: 'manual' }))
+  expect(manual.session.fromScan).toBe(true)
   expect(kioskReducer(manual, delayed)).toBe(manual)
 })
 

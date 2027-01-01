@@ -1,4 +1,5 @@
 export const bookingLimit = 20
+export const validDemoCode = code => code.length <= bookingLimit && /^DEMO-[A-Z]+-[0-9]{2}$/.test(code)
 export const keyboardRows = [
   { keys: '1234567890-', columns: 11 },
   { keys: 'QWERTYUIOP', columns: 10 },

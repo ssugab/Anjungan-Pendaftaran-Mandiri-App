@@ -1,5 +1,8 @@
 export const fixtures = [
-  { code: 'DEMO-VALID-01' },
+  { code: 'DEMO-TOMORROW-24', dayOffset: 1 },
+  { code: 'DEMO-YESTERDAY-25', dayOffset: -1 },
+  { code: 'DEMO-REFERRAL-26', referral: 'INACTIVE' },
+  { code: 'DEMO-VALID-01', repeatable: true },
   { code: 'DEMO-LATE-02', status: 'INELIGIBLE' },
   { code: 'DEMO-DONE-03', status: 'ALREADY_COMMITTED' },
   { code: 'DEMO-FP-04', fingerprint: ['MISMATCH', 'MATCH'] },
@@ -20,6 +23,10 @@ export const fixtures = [
   { code: 'DEMO-PRINT-19', print: ['UNKNOWN'], printCheck: 'UNKNOWN' },
   { code: 'DEMO-PRINT-20', print: ['UNKNOWN', 'SUCCESS'], printCheck: 'FAILED' },
   { code: 'DEMO-PRINT-21', print: ['UNKNOWN'], printCheck: 'SUCCESS' },
+  { code: 'DEMO-PENDING-22', commit: 'UNKNOWN', reconciliation: 'UNKNOWN' },
+  { code: 'DEMO-REJECT-23', commit: 'UNKNOWN', reconciliation: 'REJECTED', rejection: 'SCHEDULE_CANCELLED' },
+  // Kunjungan kedua untuk NIK sintetis 0000000000000003 (D-41): tanggal sama, poli dan jam berbeda.
+  { code: 'DEMO-NIK-03', visit: { queue: 'B-017', clinic: 'Poli Penyakit Dalam', doctor: 'dr. Sri Contoh', time: '13.00–14.00 WIB' } },
 ]
 
 export const visit = {

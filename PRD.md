@@ -1,5 +1,7 @@
 # Product Requirements Document — APM RSUD Eka Candrarini
 
+**28 Desember 2026** · [Revisi mentor dan alur demo terbaru](docs/REVISI_MENTOR.md) menggantikan bagian lama tentang Welcome, NIK, tanggal, rujukan dan tombol konfirmasi. Bagian lain tetap menjadi rujukan.
+
 **Versi:** 0.2 — 21 Desember 2026  
 **Status:** Baseline UI/UX T03 disetujui untuk demo dan setup frontend T07 pada 21 Desember 2026.
 **Penyusun:** Bagus Satrio Wicaksono, peserta magang IT.  
@@ -35,13 +37,13 @@ Prioritas: Must = wajib untuk demo MVP; Should = disarankan, dapat ditunda denga
 |---|---|---|
 | BR-01 | Check-in untuk pasien yang sudah memiliki booking kunjungan. | Must / D |
 | BR-02 | Scan barcode sebagai jalur utama; input kode booking sebagai fallback. | Must / D |
-| BR-03 | Tanpa input NIK atau pencarian nama. | Must / D |
+| BR-03 | Tanpa pencarian nama. Pencarian dengan NIK hanya jalur cadangan (pasien tidak ingat kode atau tiket hilang); di demo NIK sintetis saja (D-40). | Must / D |
 | BR-04 | Fingerprint kemudian verifikasi wajah, keduanya sukses sebelum finalisasi, untuk simulasi. | Must / D; SOP T |
 | BR-05 | Satu kedatangan per booking dan satu lembar simulasi berisi bukti check-in serta nomor antrean. | Must / D untuk demo |
 | BR-06 | Pembatalan aman, timeout, bantuan petugas dan pemulihan kegagalan. | Must / D |
 | BR-07 | Seluruh journey berjalan dengan mock data dan mock service. | Must / D |
 
-**Out of scope:** registrasi pasien baru, pencarian nama/NIK, pemilihan dokter atau reschedule, pembayaran, riwayat/diagnosis medis, dashboard admin, data riil, SDK perangkat aktif, integrasi SIMRS/BPJS, replikasi SEP resmi, deployment produksi, dan algoritma face matching sendiri. Dukungan pasien umum/non-BPJS belum diputuskan, tidak termasuk demo awal.
+**Out of scope:** registrasi pasien baru, pencarian nama, pemilihan dokter atau reschedule, pembayaran, riwayat/diagnosis medis, dashboard admin, data riil, SDK perangkat aktif, integrasi SIMRS/BPJS, replikasi SEP resmi, deployment produksi, dan algoritma face matching sendiri. Dukungan pasien umum/non-BPJS belum diputuskan, tidak termasuk demo awal.
 
 **Batas demo.** Kiosk sentuh memakai React JSX, Vite, Tailwind CSS dan shadcn/ui seperlunya. Laravel dan PostgreSQL direncanakan untuk fase berikutnya. Lokasi fisik, spesifikasi perangkat dan format barcode resmi menunggu tim IT. Skenario rujukan RS lain ditunda (7D). Jangan menetapkan larangan atau membuat fixture khusus.
 
@@ -69,7 +71,7 @@ Happy path: Welcome → Scan Barcode / Kode Booking → Validasi → Konfirmasi 
 |---|---|
 | R-01 | Kode booking adalah referensi kunjungan, bukan bukti identitas. Validasi hasil lookup sebelum menampilkan detail. |
 | R-02 | Disepakati untuk MVP: APM mengikuti status kelayakan SIMRS/BPJS yang direpresentasikan adapter mock; APM tidak menetapkan sendiri rentang waktu. Jika status ditolak/tidak pasti, arahkan bantuan; jangan finalisasi. |
-| R-03 | Hanya tujuh data sintetis FR-05. Tanpa NIK, nomor BPJS, diagnosis atau riwayat medis. Validasi privasi untuk penggunaan nyata masih diperlukan. |
+| R-03 | Hanya tujuh data sintetis FR-05. NIK hanya sintetis di demo (D-40). Tanpa nomor BPJS, diagnosis atau riwayat medis. Validasi privasi untuk penggunaan nyata masih diperlukan. |
 | R-04 | Hasil fingerprint dan wajah wajib sukses secara berurutan, masih berlaku, serta terikat pada sesi dan booking yang sama. |
 | R-05 | Disepakati untuk MVP: jika wajah gagal, retry wajah saja selama fingerprint masih valid. Jika kedaluwarsa, ulangi fingerprint atau bantuan sesuai kebijakan simulasi; jika percobaan habis, arahkan petugas. |
 | R-06 | Commit hanya jika R-02 dan R-04 terpenuhi. Satu booking mempunyai satu catatan check-in; cek status sebelum mengulangi operasi yang tidak pasti. |
@@ -114,7 +116,7 @@ Pesan UI menggunakan Bahasa Indonesia yang sederhana, tidak menyebut API/HTTP at
 |---|---|
 | NFR-01 Usability | Satu aksi utama per layar, instruksi singkat, tombol sentuh besar, alur tidak bergantung hover, bantuan jelas. Lakukan walkthrough dengan petugas dan perwakilan pengguna. |
 | NFR-02 Aksesibilitas | Desain universal dengan target sentuh minimal 56 px, fokus terlihat, teks besar, kontras tinggi dan status berupa ikon serta teks. Uji bersama pengguna, termasuk lansia. |
-| NFR-03 Privasi | Gunakan fixture sintetis; tanpa NIK, gambar wajah, template sidik jari, data pasien riil, atau kredensial. Tidak menyimpan data sesi di localStorage/log; cek reset dan browser history. |
+| NFR-03 Privasi | Gunakan fixture sintetis; NIK hanya sintetis (16 angka nol), tanpa gambar wajah, template sidik jari, data pasien riil, atau kredensial. Tidak menyimpan data sesi di localStorage/log; cek reset dan browser history. |
 | NFR-04 Resiliensi | Loading mempunyai jalan keluar sesuai state; retry aman, stale response ditolak, commit tidak ganda. Uji skenario E07–E11. |
 | NFR-05 Kinerja | UI memberikan feedback segera saat tindakan diproses. Latensi dummy dikonfigurasi dan diukur, bukan SLA SIMRS; target numerik setelah baseline tersedia. |
 | NFR-06 Maintainability | Pisahkan UI, state machine, fixture dan adapter mock. Kriteria lulus dapat dites tanpa hardware/internet eksternal. |
@@ -125,7 +127,7 @@ Pesan UI menggunakan Bahasa Indonesia yang sederhana, tidak menyebut API/HTTP at
 - Revisi APM-01–10 di Stitch, tinjau semua kondisi termasuk gagal dan pemulihan, lalu finalisasi handoff sebelum meminta persetujuan pemilik. PRD mengatur perilaku. Catat konflik visual sebelum mengimplementasikan bagian terkait.
 - Gunakan landscape 1920×1080 yang adaptif hingga 1366×768. Pertahankan tema Stitch teal #0F766E, putih dan abu terang dengan Inter lokal. Uji kontras, fokus dan teks terpotong pada kedua ukuran.
 - Tampilkan label Mode simulasi, header dengan logo setelah aset disetujui, nama RSUD, tanggal dan jam sistem, konten terpusat serta footer bantuan langsung. Gunakan bahasa Indonesia sederhana.
-- Sembunyikan stepper di Welcome. Tahapan horizontal berikutnya adalah Identifikasi → Verifikasi → Check-in → Dokumen. Tampilkan sublangkah biometrik 1/2 dan 2/2.
+- Sembunyikan stepper di Welcome. Tahapan horizontal berikutnya adalah Identifikasi → Verifikasi → Dokumen. Setelah wajah cocok, jalankan finalisasi otomatis di tahap Verifikasi. Tampilkan sublangkah biometrik 1/2 dan 2/2.
 - Gunakan fade CSS 150–200 ms dengan pengurangan gerak sesuai preferensi pengguna. Beri umpan balik warna, efek tekan ringan dan indikator proses. Cegah pengiriman ganda.
 
 ## 8. Acceptance criteria dan test matrix

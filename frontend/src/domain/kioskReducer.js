@@ -22,13 +22,15 @@ export function kioskReducer(state, event) {
   const { session } = state
   if (event.type === 'START_SESSION') {
     if (session.id || !event.sessionId) return state
-    return { ...state, session: { ...session, id: event.sessionId, method: event.method, screen: 'IDENTIFICATION' } }
+    return { ...state, session: { ...session, id: event.sessionId, payer: event.payer, method: event.method, screen: 'IDENTIFICATION' } }
   }
   if (!session.id || event.sessionId !== session.id) return state
 
   switch (event.type) {
     case 'COMMIT_STARTED':
-      if (session.screen !== 'VERIFIED' || !event.operationId || session.idleSecondsLeft !== null) return state
+      if (session.screen !== 'VERIFIED' || session.cancelRequested || !event.operationId ||
+          session.idleSecondsLeft !== null || !session.booking || !Number.isFinite(session.face.verifiedAt) ||
+          session.face.verifiedAt < session.fingerprint.verifiedAt || session.face.verifiedAt > event.now) return state
       if (!fingerprintValid(session, event.now)) {
         return { ...state, session: { ...session, screen: 'HELP', error: 'EXPIRED' } }
       }
@@ -42,14 +44,17 @@ export function kioskReducer(state, event) {
       if (event.status === 'UNKNOWN' && expected === 'FINALIZING') {
         return { ...state, arrival, session: { ...session, screen: 'CHECKING_ARRIVAL' } }
       }
+      if (event.status === 'NOT_VISIT_DAY') {
+        return { ...state, arrival, session: { ...session, screen: 'WRONG_DAY', scheduledDate: session.booking.date, operationId: null } }
+      }
       const ok = event.status === 'COMMITTED'
       return { ...state, arrival, session: { ...session, operationId: null,
-        screen: ok ? 'DOCUMENT' : 'HELP', error: ok ? null : event.status } }
+        screen: ok ? 'DOCUMENT' : 'HELP', error: ok ? null : event.status, rejection: event.rejection } }
     }
     case 'PRINT_STARTED': {
       const retry = session.screen === 'PRINT_FAILED' && state.document.status === 'FAILED' &&
         state.document.reprintCount === 0 && event.operationId !== state.document.operationId
-      if (state.arrival.status !== 'COMMITTED' || !event.operationId || session.idleSecondsLeft !== null ||
+      if (state.arrival.status !== 'COMMITTED' || session.cancelRequested || !event.operationId || session.idleSecondsLeft !== null ||
           (session.screen !== 'DOCUMENT' && !retry)) return state
       return { ...state, session: { ...session, screen: 'PRINTING', operationId: event.operationId },
         document: { status: 'PRINTING', operationId: event.operationId, reprintCount: retry ? 1 : 0 } }
@@ -85,7 +90,7 @@ export function kioskReducer(state, event) {
       return { ...state, session: { ...session, idleSecondsLeft: null } }
     case 'VERIFY_STARTED': {
       const { stage, operationId, now } = event
-      if (!operationId || session.operationId || session.idleSecondsLeft !== null ||
+      if (!operationId || session.operationId || session.cancelRequested || session.idleSecondsLeft !== null ||
           !session.booking || session.booking.id !== event.bookingId) return state
       const expected = session.screen === 'CONFIRMATION' ? 'fingerprint' : 'face'
       if (!['CONFIRMATION', 'FACE'].includes(session.screen) || stage !== expected) return state
@@ -96,7 +101,7 @@ export function kioskReducer(state, event) {
     }
     case 'VERIFY_FINISHED': {
       const { stage, status, now } = event
-      if (!session.operationId || session.operationId !== event.operationId ||
+      if (session.cancelRequested || !session.operationId || session.operationId !== event.operationId ||
           !session.booking || session.booking.id !== event.bookingId || !Number.isFinite(now)) return state
       if (session.screen !== (stage === 'fingerprint' ? 'CONFIRMATION' : 'FACE') ||
           !['fingerprint', 'face'].includes(stage)) return state
@@ -116,20 +121,28 @@ export function kioskReducer(state, event) {
       }
       return { ...state, session: next }
     }
+    case 'FINGERPRINT_EXPIRED':
+      if (!['FACE', 'VERIFIED'].includes(session.screen) || fingerprintValid(session, event.now)) return state
+      return { ...state, session: { ...session, screen: 'HELP', operationId: null, error: 'EXPIRED' } }
+    case 'SELECT_BOOKING': {
+      const booking = session.candidates?.[event.index]
+      if (session.screen !== 'PICK_BOOKING' || session.cancelRequested || !booking) return state
+      return { ...state, session: { ...session, screen: 'CONFIRMATION', booking, candidates: null } }
+    }
     case 'REQUEST_CANCEL':
     case 'RESUME_IDENTIFICATION':
-      if (session.screen !== 'IDENTIFICATION') return state
+      if (!['IDENTIFICATION', 'LOOKUP_PENDING', 'PICK_BOOKING', 'CONFIRMATION', 'FACE', 'VERIFIED', 'PRINT_FAILED', 'HELP'].includes(session.screen)) return state
       return { ...state, session: { ...session, cancelRequested: event.type === 'REQUEST_CANCEL' } }
     case 'CHANGE_METHOD':
-      if (session.screen !== 'IDENTIFICATION' || !['scan', 'manual'].includes(event.method)) return state
-      return { ...state, session: { ...session, method: event.method, error: null } }
-    case 'EMPTY_CODE':
+      if (session.screen !== 'IDENTIFICATION' || !['scan', 'manual', 'nik', 'choose'].includes(event.method)) return state
+      return { ...state, session: { ...session, method: event.method, fromScan: session.method === 'scan', error: null } }
+    case 'INVALID_CODE':
     case 'CODE_EDITED':
     case 'RETRY_SCAN':
     case 'SCAN_FAILED':
       if (session.screen !== 'IDENTIFICATION' || session.cancelRequested) return state
       if (event.type === 'SCAN_FAILED' && session.method !== 'scan') return state
-      return { ...state, session: { ...session, error: event.type === 'EMPTY_CODE' ? 'EMPTY' :
+      return { ...state, session: { ...session, error: event.type === 'INVALID_CODE' ? 'INVALID_FORMAT' :
         event.type === 'SCAN_FAILED' ? 'UNREADABLE' : null } }
     case 'LOOKUP_STARTED':
       if (session.screen !== 'IDENTIFICATION' || session.cancelRequested || !event.operationId ||
@@ -138,15 +151,21 @@ export function kioskReducer(state, event) {
         ...session, screen: 'LOOKUP_PENDING', operationId: event.operationId, error: null,
       } }
     case 'LOOKUP_FINISHED': {
-      if (session.screen !== 'LOOKUP_PENDING' || session.operationId !== event.operationId) return state
-      const { status, booking } = event.result
+      if (session.cancelRequested || session.screen !== 'LOOKUP_PENDING' || session.operationId !== event.operationId) return state
+      const { status, booking, bookings } = event.result
       const next = { ...session, operationId: null }
+      if (status === 'ELIGIBLE' && bookings) {
+        return { ...state, session: { ...next, screen: 'PICK_BOOKING', candidates: bookings } }
+      }
       if (status === 'ELIGIBLE' && booking) {
         return { ...state, session: { ...next, screen: 'CONFIRMATION', booking } }
       }
+      if (status === 'NOT_VISIT_DAY') {
+        return { ...state, session: { ...next, screen: 'WRONG_DAY', scheduledDate: event.result.date } }
+      }
       const retry = status === 'EMPTY' || status === 'NOT_FOUND'
       return { ...state, session: {
-        ...next, screen: retry ? 'IDENTIFICATION' : 'HELP', error: status,
+        ...next, screen: retry ? 'IDENTIFICATION' : 'HELP', error: status, rejection: event.result.rejection,
       } }
     }
     default:

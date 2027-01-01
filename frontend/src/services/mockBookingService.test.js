@@ -18,11 +18,11 @@ function send(type, fields = {}) {
   state = kioskReducer(state, { type, sessionId: 'A', ...fields })
 }
 
-function lookup(code) {
+function lookup(code, method) {
   state = createInitialState()
   send('START_SESSION')
   send('LOOKUP_STARTED', { operationId: 'lookup' })
-  service.lookup(code, result => send('LOOKUP_FINISHED', { operationId: 'lookup', result }))
+  service.lookup(code, result => send('LOOKUP_FINISHED', { operationId: 'lookup', result }), method)
   vi.advanceTimersByTime(1000)
 }
 
@@ -38,6 +38,50 @@ function verify(stage) {
   service.verify(state.session, event => send(event.type, event))
   vi.advanceTimersByTime(3000)
 }
+
+test('konfirmasi pembatalan menahan hasil dan reset menolak respons sesi sebelumnya', () => {
+  lookup('DEMO-VALID-01')
+  begin('fingerprint')
+  const result = { operationId: sequence, stage: 'fingerprint', bookingId: 'DEMO-VALID-01', status: 'MATCH', now: Date.now() }
+  send('REQUEST_CANCEL')
+  expect(state.session.cancelRequested).toBe(true)
+  send('VERIFY_FINISHED', result)
+  expect(state.session.fingerprint.attempts).toBe(0)
+  send('RESET_SESSION')
+  send('START_SESSION', { sessionId: 'B', method: 'manual' })
+  send('VERIFY_FINISHED', result)
+  expect(state.session.screen).toBe('IDENTIFICATION')
+  expect(state.session.booking).toBeNull()
+})
+
+test('kedaluwarsa saat menunggu wajah menghentikan verifikasi', () => {
+  lookup('DEMO-VALID-01')
+  verify('fingerprint')
+  const verified = state.session.fingerprint.verifiedAt
+  send('FINGERPRINT_EXPIRED', { now: verified + 119000 })
+  expect(state.session.screen).toBe('FACE')
+  send('FINGERPRINT_EXPIRED', { now: verified + 120000 })
+  expect(state.session.screen).toBe('HELP')
+  expect(state.session.error).toBe('EXPIRED')
+})
+
+test('T11 menolak ketukan ganda dan hasil verifikasi dari operasi lama', () => {
+  lookup('DEMO-FP-04')
+  verify('fingerprint')
+  const previous = sequence
+  begin('fingerprint')
+  const pending = state
+  begin('fingerprint')
+  expect(state).toBe(pending)
+  send('VERIFY_FINISHED', {
+    operationId: previous, stage: 'fingerprint', bookingId: 'DEMO-FP-04', status: 'MATCH', now: Date.now(),
+  })
+  expect(state).toBe(pending)
+  service.verify(state.session, event => send(event.type, event))
+  vi.advanceTimersByTime(3000)
+  expect(state.session.screen).toBe('FACE')
+  expect(state.session.fingerprint.attempts).toBe(2)
+})
 
 test('wajah sebelum sidik jari dan hasil booking lain diabaikan', () => {
   lookup('DEMO-VALID-01')
@@ -128,6 +172,100 @@ test('respons hilang, status tetap dapat diperiksa setelah reset tanpa duplikasi
   expect(state.session.booking).toBeNull()
 })
 
+test.each([
+  ['DEMO-VALID-01', 'COMMITTED', 'DOCUMENT'],
+  ['DEMO-CHANGED-15', 'INELIGIBLE', 'HELP'],
+  ['DEMO-UNCERTAIN-16', 'UNCERTAIN', 'HELP'],
+  ['DEMO-TIMEOUT-07', 'COMMITTED', 'DOCUMENT'],
+  ['DEMO-PENDING-22', 'UNKNOWN', 'HELP'],
+  ['DEMO-REJECT-23', 'REJECTED', 'HELP'],
+])('finalisasi dua detik dan pemeriksaan operasi yang sama %s', (code, status, screen) => {
+  lookup(code)
+  verify('fingerprint')
+  verify('face')
+  const operationId = 'arrival'
+  send('COMMIT_STARTED', { operationId, now: Date.now() })
+  const pending = state
+  send('COMMIT_STARTED', { operationId: 'duplicate', now: Date.now() })
+  send('REQUEST_CANCEL')
+  send('COMMIT_FINISHED', { operationId: 'old', status: 'COMMITTED' })
+  expect(state).toBe(pending)
+  const receive = event => send(event.type, event)
+  service.finalize(state.session, receive)
+  vi.advanceTimersByTime(1999)
+  expect(state.session.screen).toBe('FINALIZING')
+  vi.advanceTimersByTime(1)
+  if (['DEMO-TIMEOUT-07', 'DEMO-PENDING-22', 'DEMO-REJECT-23'].includes(code)) {
+    expect(state.session.screen).toBe('CHECKING_ARRIVAL')
+    expect(state.session.operationId).toBe(operationId)
+    service.finalize(state.session, receive)
+    vi.advanceTimersByTime(1000)
+  }
+  expect(state.session.screen).toBe(screen)
+  expect(state.arrival).toEqual({ operationId, status })
+  expect(vi.getTimerCount()).toBe(0)
+  if (status === 'UNKNOWN' || status === 'REJECTED') {
+    if (status === 'REJECTED') expect(state.session.rejection).toBe('SCHEDULE_CANCELLED')
+    lookup(code)
+    expect(state.session.error).toBe(status)
+    if (status === 'REJECTED') expect(state.session.rejection).toBe('SCHEDULE_CANCELLED')
+  }
+})
+
+test('TC-26 hasil finalisasi sesi lama tidak membuka dokumen sesi baru', () => {
+  lookup('DEMO-VALID-01')
+  verify('fingerprint')
+  verify('face')
+  send('COMMIT_STARTED', { operationId: 'first', now: Date.now() })
+  service.finalize(state.session, event => send(event.type, event))
+  send('RESET_SESSION')
+  send('START_SESSION', { sessionId: 'B', method: 'manual' })
+  const fresh = state
+  vi.advanceTimersByTime(2000)
+  expect(state).toBe(fresh)
+  expect(service.checkStatus('DEMO-VALID-01', 'A', 'first')).toBe('COMMITTED')
+  expect(service.checkStatus('DEMO-VALID-01', 'B', 'first')).toBe('UNKNOWN')
+})
+
+test('sidik jari kedaluwarsa saat finalisasi tidak menghasilkan kedatangan', () => {
+  lookup('DEMO-VALID-01')
+  verify('fingerprint')
+  verify('face')
+  vi.advanceTimersByTime(116000)
+  send('COMMIT_STARTED', { operationId: 'op', now: Date.now() })
+  service.finalize(state.session, event => send(event.type, event))
+  vi.advanceTimersByTime(2000)
+  expect(state.session.error).toBe('EXPIRED')
+  lookup('DEMO-VALID-01')
+  expect(state.session.screen).toBe('CONFIRMATION')
+})
+
+test('wajah cocok siap difinalisasi langsung dan hanya sekali', () => {
+  lookup('DEMO-VALID-01')
+  verify('fingerprint')
+  verify('face')
+  expect(state.session.screen).toBe('VERIFIED')
+  expect(state.session.face.verifiedAt).toBe(Date.now())
+  send('COMMIT_STARTED', { operationId: 'first', now: Date.now() })
+  send('COMMIT_STARTED', { operationId: 'duplicate', now: Date.now() })
+  expect(state.session.screen).toBe('FINALIZING')
+  expect(state.arrival.operationId).toBe('first')
+})
+
+test('kode demo bisa digunakan lagi tanpa menduplikasi booking lama', async () => {
+  const code = 'DEMO-VALID-01'
+  prepareDocument(code)
+  const first = state.session.booking.id
+  await printOnce('first')
+  send('RESET_SESSION')
+  lookup(code)
+  expect(state.session.screen).toBe('CONFIRMATION')
+  expect(state.session.booking.id).not.toBe(first)
+  expect(service.checkStatus(first, 'A', 'arrival')).toBe('COMMITTED')
+  lookup('DEMO-DONE-03')
+  expect(state.session.error).toBe('ALREADY_COMMITTED')
+})
+
 function prepareDocument(code) {
   lookup(code)
   verify('fingerprint')
@@ -192,6 +330,20 @@ test.each([
   }
 })
 
+test('respons cetak pertama yang terlambat tidak menyelesaikan cetak ulang', async () => {
+  prepareDocument('DEMO-PRINT-06')
+  await printOnce('first')
+  send('PRINT_STARTED', { operationId: 'retry' })
+  const retry = state
+  send('PRINT_FINISHED', { operationId: 'first', status: 'SUCCESS' })
+  expect(state).toBe(retry)
+  const result = service.print(state)
+  await vi.advanceTimersByTimeAsync(3000)
+  send('PRINT_FINISHED', { operationId: 'retry', status: await result })
+  expect(state.session.screen).toBe('SUCCESS')
+  expect(state.arrival).toBe(retry.arrival)
+})
+
 test('gagal terbit tidak menjalankan timer cetak', async () => {
   prepareDocument('DEMO-ISSUE-18')
   send('PRINT_STARTED', { operationId: 'print' })
@@ -226,4 +378,54 @@ test('setelah rekonsiliasi, reset sukses pada detik 15', async () => {
   expect(state.session.successSecondsLeft).toBe(1)
   send('SUCCESS_TICK', { operationId: 'print', elapsed: 15000 })
   expect(state).toEqual(createInitialState())
+})
+
+test.each([
+  ['DEMO-TOMORROW-24', '29 Desember 2026'],
+  ['DEMO-YESTERDAY-25', '27 Desember 2026'],
+])('tolak jadwal di luar hari WIB %s', (code, date) => {
+  vi.setSystemTime(new Date('2026-12-27T17:01:00Z'))
+  lookup(code)
+  expect(state.session).toMatchObject({ screen: 'WRONG_DAY', scheduledDate: date, booking: null })
+})
+
+test('cek hari lagi saat finalisasi melewati tengah malam WIB', () => {
+  vi.setSystemTime(new Date('2026-12-28T16:59:50Z'))
+  lookup('DEMO-VALID-01')
+  verify('fingerprint')
+  verify('face')
+  vi.advanceTimersByTime(4000)
+  expect(service.commit(state.session, 'arrival')).toBe('NOT_VISIT_DAY')
+})
+
+test('NIK sintetis berbeda gagal wajah tiga kali tanpa kedatangan', () => {
+  lookup('0000000000000001', 'nik')
+  verify('fingerprint')
+  for (let i = 0; i < 3; i++) verify('face')
+  expect(state.session).toMatchObject({ screen: 'HELP', error: 'MISMATCH' })
+  expect(state.arrival.status).toBe('IDLE')
+})
+
+test('NIK asing tidak memberi detail dan rujukan tidak aktif memblokir commit', () => {
+  lookup('0000000000000002', 'nik')
+  expect(state.session).toMatchObject({ screen: 'IDENTIFICATION', booking: null, error: 'NOT_FOUND' })
+  lookup('DEMO-REFERRAL-26')
+  verify('fingerprint')
+  verify('face')
+  expect(service.commit(state.session, 'arrival')).toBe('INELIGIBLE')
+})
+
+test('NIK dengan dua kunjungan hari ini meminta pemilihan, pilihan menentukan booking', () => {
+  lookup('0000000000000003', 'nik')
+  expect(state.session).toMatchObject({ screen: 'PICK_BOOKING', booking: null })
+  expect(state.session.candidates).toHaveLength(2)
+  send('SELECT_BOOKING', { index: 1 })
+  expect(state.session).toMatchObject({ screen: 'CONFIRMATION' })
+  expect(state.session.booking).toMatchObject({ id: 'DEMO-NIK-03', queue: 'B-017', clinic: 'Poli Penyakit Dalam' })
+})
+
+test('NIK dengan satu kunjungan langsung ke konfirmasi tanpa pemilihan', () => {
+  lookup('0000000000000000', 'nik')
+  expect(state.session.screen).toBe('CONFIRMATION')
+  expect(state.session.candidates).toBeUndefined()
 })

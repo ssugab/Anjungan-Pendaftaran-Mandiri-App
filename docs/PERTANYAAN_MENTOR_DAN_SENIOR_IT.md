@@ -34,6 +34,8 @@ Utamakan M01–M05, M09, M12–M15 jika waktu terbatas. Nomor Q merujuk daftar a
 | M16 | Kapan nomor antrean tersedia? Apa saja dokumen wajib, apakah terkait SEP, dan apakah satu lembar cukup? | Q37–40, D-04 |
 | M17 | Jika kehadiran sudah tercatat tetapi cetak gagal, siapa yang boleh mencetak ulang dan ke mana pasien diarahkan? | Q41–42, AC-05 |
 | M18 | Apakah petugas selalu tersedia di sebelah kiosk? Berapa jam operasional dan perkiraan beban harian? | Q52–53, AC-08 |
+| M19 | Untuk pasien umum yang sudah punya booking, apakah bisa menyelesaikan check-in di APM? Untuk yang belum punya booking, apakah boleh mendaftar di APM atau harus ke loket? Kapan identitas dan pembayaran diperiksa? | Alur Pasien Umum |
+| M20 | Apakah pasien boleh memilih atau mengganti dokter di APM-04 pada poli, tanggal dan jam booking yang sama? Apakah jam layanan adalah slot pasti atau rentang perkiraan? Siapa yang mengonfirmasi ketersediaan dan kuota, serta apa yang terjadi pada booking, antrean dan barcode jika dokter diganti atau tidak tersedia? | Dropdown dokter dan perubahan booking |
 
 **Catatan awal pengguna.** Kedua sumber barcode diperkirakan didukung. Barcode biasanya satu dimensi. Nama di TV antrean biasanya disensor sebagian. Ketiganya perlu dikonfirmasi untuk kiosk. Demo APM-04 mengikuti tujuh data sintetis D-06 sejak T08 setelah lookup layak.
 

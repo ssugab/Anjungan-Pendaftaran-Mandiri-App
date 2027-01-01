@@ -1,5 +1,7 @@
 # Rencana kerja prototipe APM
 
+Lihat [progres terbaru](PROJECT_STATUS.md) dan [hasil regresi T15](docs/T15/README.md). Review mentor masih terbuka.
+
 **Draf 0.1 · 21 Desember 2026 · Fase review UI/UX**
 
 **T09 dievaluasi dan T10 berjalan.** APM-01 menjadi halaman awal. Dua jalur simulasi menuju APM-04 tersedia. Lihat [hasil evaluasi](docs/CODEX_HANDOFF.md) untuk batas pengujian. Review mentor, aksesibilitas dan pengecualian demo tetap terbuka.

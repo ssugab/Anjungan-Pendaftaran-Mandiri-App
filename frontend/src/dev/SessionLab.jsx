@@ -13,9 +13,13 @@ export default function SessionLab({ session, send, code, setCode }) {
             onChange={event => setCode(event.target.value)}>
             <option value="">Kode kosong</option>
             {fixtures.map(item => <option key={item.code}>{item.code}</option>)}
-            <option>DEMO-NONE</option>
+            <option>DEMO-NONE-99</option>
           </select>
           <button onClick={() => send('LOOKUP_STARTED')}>Cari booking</button>
+          <button disabled={!fixtures.some(item => item.code === code)} onClick={() => {
+            send('CHANGE_METHOD', 'scan')
+            setCode(code)
+          }}>Pindai skenario terpilih</button>
           <button onClick={() => {
             send('CHANGE_METHOD', 'scan')
             setCode('UNREADABLE')

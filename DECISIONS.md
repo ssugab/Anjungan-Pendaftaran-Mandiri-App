@@ -1,5 +1,7 @@
 # Keputusan APM RSUD Eka Candrarini
 
+**28 Desember 2026** · [Revisi mentor dan alur demo terbaru](docs/REVISI_MENTOR.md) menggantikan bagian lama tentang Welcome, NIK, tanggal, rujukan dan tombol konfirmasi. Bagian lain tetap menjadi rujukan.
+
 21 Desember 2026 · 14 putaran Grill-me · [PRD v0.2](PRD.md) · [Panduan agen](AGENTS.md)
 
 Keputusan berlaku untuk prototipe lokal dengan data sintetis. Pada 21 Desember 2026 pemilik menyetujui T04 dengan baseline T03 dan mengizinkan setup T07. Sisa review tercatat di [TASKS.md](TASKS.md). SOP, perangkat dan integrasi nyata memerlukan validasi tersendiri.
@@ -54,7 +56,7 @@ Keputusan berlaku untuk prototipe lokal dengan data sintetis. Pada 21 Desember 2
 |---|---|
 | D-21 | Landscape 1920×1080, adaptif hingga 1366×768. Ukuran perangkat aktual menunggu tim IT. |
 | D-22 | Pertahankan tampilan Stitch dan selaraskan komponen dengan shadcn/ui. Jangan menyalin kode hasil generasi secara otomatis. |
-| D-23 | Stepper horizontal Identifikasi → Verifikasi → Check-in → Dokumen. Sembunyikan di Welcome. Biometrik memakai sublangkah 1/2 dan 2/2. |
+| D-23 | Stepper horizontal Identifikasi → Verifikasi → Dokumen. Revisi T14 menjalankan check-in otomatis dalam Verifikasi segera setelah wajah cocok. Sembunyikan di Welcome. Biometrik memakai sublangkah 1/2 dan 2/2. |
 | D-24 | Kembali sebelum biometrik, konfirmasi pembatalan selama biometrik, kunci navigasi saat finalisasi tanpa menghilangkan panduan bantuan dan pemulihan. |
 | D-25 | Keyboard virtual QWERTY dengan kapital otomatis, angka, tanda hubung, Backspace dan Bersihkan Semua. T10 membatasi input manual demo hingga 20 karakter termasuk tanda hubung, juga untuk keyboard fisik dan tempel. Format mengikuti fixture. |
 | D-26 | Scan otomatis setelah 2 detik sesuai skenario. Kedua jalur identifikasi memakai lookup yang sama. |
@@ -71,6 +73,8 @@ Keputusan berlaku untuk prototipe lokal dengan data sintetis. Pada 21 Desember 2
 | D-37 | Header memuat logo yang disetujui, nama RSUD, tanggal dan jam sistem. Footer memuat bantuan langsung. Jam sistem terpisah dari detail kunjungan D-06. |
 | D-38 | Revisi Stitch Canvas APM-01–10 telah ditinjau pada dua ukuran. Baseline T03 disetujui untuk demo. Dialog, kondisi gagal dan aksesibilitas tetap perlu diuji. |
 | D-39 | Rencana dokumentasi mencakup AGENTS.md, PRD.md, DECISIONS.md, DESIGN.md, DESIGN_HANDOFF.md, TASKS.md, TEST_MATRIX.md, LEARNING.md dan enam skill proyek. |
+| D-40 | Pencarian dengan NIK diizinkan sebagai jalur cadangan untuk pasien yang tidak ingat kode booking atau tiketnya hilang (disetujui pemilik; izin mentor menurut pemilik, konfirmasi tertulis dan pengamanan 2D masih terbuka). Di demo hanya NIK sintetis 16 angka nol. Tidak ada input nama. |
+| D-41 | Jalur NIK: satu kunjungan hari ini langsung ke konfirmasi; lebih dari satu, pasien memilih salah satu. Sebelum verifikasi hanya tanggal dan status yang tampil. Nomor antrean, dokter, poli dan jam setelah verifikasi. Pilihan tanpa poli atau jam belum dapat dibedakan pasien; perlu dikonfirmasi mentor. |
 
 Enam skill yang direncanakan adalah apm-requirements, apm-kiosk-ux, apm-frontend, apm-qa, apm-privacy dan apm-mentor. D-39 menetapkan cakupan rencana. Pembuatan artefak lanjutan menunggu izin.
 
